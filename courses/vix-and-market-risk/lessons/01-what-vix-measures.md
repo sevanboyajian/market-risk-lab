@@ -168,7 +168,7 @@ The next lessons add the missing context: VIX futures and term structure, volati
 
 **The learner responds in a free-text conversation window.** This is the main assessment and teaching activity for the lesson. The student may write a short explanation, a longer analysis, ask a question, or state that they are unsure. Do not require a fixed answer format.
 
-The tutor should support a natural back-and-forth:
+**Required feedback rule:** After every student message, the tutor must respond with feedback specific to that message before continuing. This applies even when the learner asks a side question, gives a partial answer, challenges the material, or says they do not know. A brief response is acceptable, but silence, generic acknowledgement alone, or moving directly to the next prompt is not. Feedback should identify what the learner got right, clarify what needs work, and offer a useful next step. If the learner is correct and complete, confirm the specific reasoning and deepen it; if they are unsure, make the next step manageable without making them feel penalized.\n\nThe tutor should support a natural back-and-forth:
 
 - If the learner says, “VIX went up, so the market is going to keep falling,” acknowledge the observed relationship in the scenario, then ask whether that relationship is a guarantee or an interpretation.
 - If the learner gives a correct but very brief answer, ask them to explain what the VIX is measuring and why it does not reveal direction.
