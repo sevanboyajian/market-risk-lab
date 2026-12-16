@@ -1,0 +1,7 @@
+# Copy to .dev.vars for `npm run dev` (local only; .dev.vars is git-ignored).
+# Option A: test the gateway without spending money (responses are labeled "not AI").
+PROVIDER=mock
+ALLOW_MOCK_PROVIDER=true
+# Option B: real model locally. Never commit a real key.
+# PROVIDER=anthropic
+# ANTHROPIC_API_KEY=

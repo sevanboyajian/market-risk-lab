@@ -1,0 +1,41 @@
+# Market Risk Lab AI instructor gateway (Cloudflare Worker).
+# No secrets belong in this file. The provider key is set with:
+#   npx wrangler secret put ANTHROPIC_API_KEY
+name = "mrl-ai-gateway"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+# Do not expose the default *.workers.dev preview URLs for old versions.
+preview_urls = false
+
+# Canonical lesson Markdown is bundled into the Worker as text, so the
+# instructor policy and lesson content cannot be altered by a desktop client.
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mrl-gateway"
+# Replace with the id printed by `npx wrangler d1 create mrl-gateway`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Configuration, not code: model names, effort, and limits.
+# Path B (low-cost testing): Claude Haiku 5.5 only.
+[vars]
+PROVIDER = "anthropic"
+INSTRUCTOR_MODEL = "claude-haiku-5-5"
+CLASSIFIER_MODEL = "claude-haiku-5-5"
+INSTRUCTOR_EFFORT = "medium"
+CLASSIFIER_EFFORT = "low"
+INSTRUCTOR_MAX_TOKENS = "4000"
+CLASSIFIER_MAX_TOKENS = "1024"
+PROVIDER_TIMEOUT_MS = "45000"
+HOURLY_LIMIT_PER_INSTALL = "40"
+DAILY_LIMIT_PER_INSTALL = "200"
+GLOBAL_DAILY_LIMIT = "500"
+
+[observability]
+enabled = true

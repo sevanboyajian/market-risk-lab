@@ -1,0 +1,26 @@
+{
+  "name": "market-risk-lab-ai-gateway",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Secured AI instructor gateway for Market Risk Lab (Cloudflare Worker).",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply mrl-gateway --local",
+    "db:migrate:remote": "wrangler d1 migrations apply mrl-gateway --remote",
+    "issue-token": "node scripts/issue-token.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.175.0"
+  }
+}
