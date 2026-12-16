@@ -14,7 +14,10 @@ use std::path::Path;
 use thiserror::Error;
 
 /// Ordered list of schema migrations. Append only; never edit an applied one.
-const MIGRATIONS: &[(i64, &str)] = &[(1, include_str!("../migrations/0001_initial.sql"))];
+const MIGRATIONS: &[(i64, &str)] = &[
+    (1, include_str!("../migrations/0001_initial.sql")),
+    (2, include_str!("../migrations/0002_app_settings.sql")),
+];
 
 #[derive(Debug, Error)]
 pub enum StoreError {
@@ -82,6 +85,34 @@ impl Store {
             }
             tx.commit()?;
         }
+        Ok(())
+    }
+
+    /// Reads a non-secret application setting.
+    pub fn get_setting(&self, key: &str) -> StoreResult<Option<String>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT value FROM app_settings WHERE key = ?1",
+                [key],
+                |r| r.get(0),
+            )
+            .optional()?)
+    }
+
+    /// Writes a non-secret application setting. Never pass a secret here.
+    pub fn set_setting(&mut self, key: &str, value: &str) -> StoreResult<()> {
+        self.conn.execute(
+            "INSERT INTO app_settings (key, value, updated_at) VALUES (?1, ?2, ?3)
+             ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+            params![key, value, now_utc()],
+        )?;
+        Ok(())
+    }
+
+    pub fn delete_setting(&mut self, key: &str) -> StoreResult<()> {
+        self.conn
+            .execute("DELETE FROM app_settings WHERE key = ?1", [key])?;
         Ok(())
     }
 

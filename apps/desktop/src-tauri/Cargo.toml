@@ -16,6 +16,16 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-mrl-core = { path = "../../../crates/mrl-core" }
+mrl-core = { path = "../../../crates/mrl-core", features = ["gateway"] }
 tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
+keyring-core = "1.1.0"
+
+# Installation tokens for the AI gateway are kept in the OS credential store,
+# never in plaintext files: Windows Credential Manager on Windows, and the
+# kernel keyring on Linux (development and CI only).
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-native-keyring-store = "1.1.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+linux-keyutils-keyring-store = "1"

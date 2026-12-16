@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { Markdown, normalizeMath } from "./Markdown";
 import type { Api } from "./api";
-import type { CommandError, SessionView, Turn } from "./types";
+import type { AppInfo, CommandError, SessionView, Turn } from "./types";
 
 const session = {
   id: "11111111-2222-3333-4444-555555555555",
@@ -48,17 +48,32 @@ function instructorFor(student: Turn, seq: number, content: string): Turn {
   });
 }
 
+const demoInfo: AppInfo = {
+  appVersion: "0.1.0",
+  instructorMode: "demo",
+  liveAvailable: false,
+  liveUnavailableReason: "Connect this computer to the course's AI gateway to use the Live AI instructor.",
+  liveGatewayUrl: null,
+  liveModel: null,
+  liveIsAi: false,
+  simulateFailure: false,
+  databasePath: "C:\\data\\mrl.sqlite3",
+};
+
+const liveInfo: AppInfo = {
+  ...demoInfo,
+  instructorMode: "live",
+  liveAvailable: true,
+  liveUnavailableReason: "",
+  liveGatewayUrl: "https://mrl-ai-gateway.example.workers.dev",
+  liveModel: "claude-haiku-5-5",
+  liveIsAi: true,
+};
+
 function fakeApi(initial: SessionView, overrides: Partial<Api> = {}): Api {
   let seq = initial.turns.length;
   return {
-    appInfo: vi.fn(async () => ({
-      appVersion: "0.1.0",
-      instructorMode: "demo" as const,
-      liveAvailable: false,
-      liveUnavailableReason: "not configured",
-      simulateFailure: false,
-      databasePath: "C:\\data\\mrl.sqlite3",
-    })),
+    appInfo: vi.fn(async () => demoInfo),
     getLesson: vi.fn(async () => ({
       meta: { courseId: "vix-and-market-risk", lessonId: "vix-01-what-vix-measures", lessonNumber: 1, lessonVersion: "0.1.0" },
       title: "Lesson 1 — What the VIX Measures",
@@ -74,6 +89,9 @@ function fakeApi(initial: SessionView, overrides: Partial<Api> = {}): Api {
       return { studentTurn: student, instructorTurn: instructorFor(student, ++seq, `Feedback for ${turnId}`), escalation: "none" as const };
     }),
     setSimulateFailure: vi.fn(async (on: boolean) => on),
+    connectLive: vi.fn(async () => liveInfo),
+    setInstructorMode: vi.fn(async (mode) => (mode === "live" ? liveInfo : { ...liveInfo, instructorMode: "demo" as const })),
+    disconnectLive: vi.fn(async () => demoInfo),
     ...overrides,
   };
 }
@@ -84,7 +102,7 @@ describe("App", () => {
   it("labels the instructor as Demo / Mock, never as AI", async () => {
     render(<App api={fakeApi(empty)} />);
     expect(await screen.findByTestId("mode-badge")).toHaveTextContent("Demo / Mock instructor: scripted responses, not AI");
-    expect(screen.getByText("Live AI: not available")).toBeInTheDocument();
+    expect(screen.getByText("Live AI: not connected")).toBeInTheDocument();
   });
 
   it("restores a saved session with every turn in order", async () => {
@@ -179,6 +197,61 @@ describe("App", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Your message was not saved");
     expect(box).toHaveValue("My answer");
     expect(api.requestFeedback).not.toHaveBeenCalled();
+  });
+});
+
+describe("Live AI instructor", () => {
+  it("connects with a gateway address and token, then labels the mode as Live AI", async () => {
+    const api = fakeApi(empty);
+    const user = userEvent.setup();
+    render(<App api={api} />);
+    await user.click(await screen.findByText("Live AI instructor"));
+    await user.type(screen.getByLabelText("Gateway address"), "https://mrl-ai-gateway.example.workers.dev");
+    const tokenInput = screen.getByLabelText("Installation token");
+    expect(tokenInput.getAttribute("type")).toBe("password");
+    await user.type(tokenInput, "mrl_token");
+    await user.click(screen.getByRole("button", { name: "Connect" }));
+    expect(api.connectLive).toHaveBeenCalledWith("https://mrl-ai-gateway.example.workers.dev", "mrl_token");
+    expect(await screen.findByTestId("mode-badge")).toHaveTextContent("Live AI instructor · claude-haiku-5-5");
+    expect(screen.getByText("AI can make mistakes. Challenge anything that looks wrong.")).toBeInTheDocument();
+    // The token form is replaced by the connected view; the token is not shown again.
+    expect(screen.queryByLabelText("Installation token")).toBeNull();
+  });
+
+  it("never labels the gateway's test mock as AI", async () => {
+    const api = fakeApi(empty, { appInfo: vi.fn(async () => ({ ...liveInfo, liveIsAi: false, liveModel: "mock" })) });
+    render(<App api={api} />);
+    expect(await screen.findByTestId("mode-badge")).toHaveTextContent("Gateway test mode: scripted responses, not AI");
+    expect(screen.queryByText(/Live AI instructor ·/)).toBeNull();
+  });
+
+  it("shows a connection failure without switching modes", async () => {
+    const failure: CommandError = { kind: "config", message: "Could not connect: unauthorized", turn: null };
+    const api = fakeApi(empty, { connectLive: vi.fn(async () => Promise.reject(failure)) });
+    const user = userEvent.setup();
+    render(<App api={api} />);
+    await user.click(await screen.findByText("Live AI instructor"));
+    await user.type(screen.getByLabelText("Gateway address"), "https://gw.example");
+    await user.type(screen.getByLabelText("Installation token"), "mrl_bad");
+    await user.click(screen.getByRole("button", { name: "Connect" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("Could not connect: unauthorized");
+    expect(screen.getByTestId("mode-badge")).toHaveTextContent("Demo / Mock instructor");
+  });
+
+  it("switches back to the Demo instructor and labels each turn by its source", async () => {
+    const s1 = turn({ id: "s1", seq: 1, role: "student", content: "First answer", status: "evaluated" });
+    const s2 = turn({ id: "s2", seq: 3, role: "student", content: "Second answer", status: "evaluated" });
+    const live = { ...instructorFor(s2, 4, "Live feedback"), instructorMode: "live" as const, model: "claude-haiku-5-5" };
+    const view: SessionView = { session, resumed: true, turns: [s1, instructorFor(s1, 2, "Demo feedback"), s2, live] };
+    const api = fakeApi(view, { appInfo: vi.fn(async () => liveInfo) });
+    const user = userEvent.setup();
+    render(<App api={api} />);
+    expect(await screen.findByText("Live AI · claude-haiku-5-5")).toBeInTheDocument();
+    expect(screen.getByText("Demo · scripted, not AI")).toBeInTheDocument();
+    await user.click(screen.getByText("Live AI instructor"));
+    await user.click(screen.getByRole("button", { name: "Use Demo instructor" }));
+    expect(api.setInstructorMode).toHaveBeenCalledWith("demo");
+    expect(await screen.findByTestId("mode-badge")).toHaveTextContent("Demo / Mock instructor");
   });
 });
 

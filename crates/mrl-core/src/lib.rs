@@ -3,6 +3,8 @@
 //! tested as an ordinary Rust library.
 
 pub mod demo;
+#[cfg(feature = "gateway")]
+pub mod gateway;
 pub mod gating;
 pub mod instructor;
 pub mod lesson;

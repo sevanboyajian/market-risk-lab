@@ -17,7 +17,7 @@ use crate::model::{InstructorMode, Session, Turn, TurnRole, TurnStatus};
 use crate::store::{Store, StoreError};
 use serde::Serialize;
 use std::collections::HashSet;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -55,7 +55,8 @@ pub struct FeedbackResult {
 
 pub struct LessonService {
     store: Mutex<Store>,
-    provider: Arc<dyn InstructorProvider>,
+    /// Swappable so the learner can move between Demo and Live modes.
+    provider: RwLock<Arc<dyn InstructorProvider>>,
     lesson: Lesson,
     course_version: String,
     thresholds: MisuseThresholds,
@@ -89,7 +90,7 @@ impl LessonService {
         store.recover_interrupted()?;
         Ok(Self {
             store: Mutex::new(store),
-            provider,
+            provider: RwLock::new(provider),
             lesson,
             course_version: course_version.into(),
             thresholds,
@@ -102,7 +103,38 @@ impl LessonService {
     }
 
     pub fn instructor_mode(&self) -> InstructorMode {
-        self.provider.mode()
+        self.current_provider()
+            .map(|p| p.mode())
+            .unwrap_or(InstructorMode::Demo)
+    }
+
+    fn current_provider(&self) -> Result<Arc<dyn InstructorProvider>, ServiceError> {
+        self.provider
+            .read()
+            .map(|p| Arc::clone(&p))
+            .map_err(|_| ServiceError::Poisoned)
+    }
+
+    /// Replaces the instructor provider for subsequent requests. A request
+    /// already in flight finishes with the provider it started with.
+    pub fn set_provider(&self, provider: Arc<dyn InstructorProvider>) -> Result<(), ServiceError> {
+        *self.provider.write().map_err(|_| ServiceError::Poisoned)? = provider;
+        Ok(())
+    }
+
+    /// Reads a non-secret application setting.
+    pub fn setting(&self, key: &str) -> Result<Option<String>, ServiceError> {
+        Ok(self.store()?.get_setting(key)?)
+    }
+
+    /// Writes (or with `None`, deletes) a non-secret application setting.
+    pub fn set_setting(&self, key: &str, value: Option<&str>) -> Result<(), ServiceError> {
+        let mut store = self.store()?;
+        match value {
+            Some(v) => store.set_setting(key, v)?,
+            None => store.delete_setting(key)?,
+        }
+        Ok(())
     }
 
     fn store(&self) -> Result<MutexGuard<'_, Store>, ServiceError> {
@@ -170,8 +202,8 @@ impl LessonService {
             (student, request)
         };
 
-        let outcome = self
-            .provider
+        let provider = self.current_provider()?;
+        let outcome = provider
             .respond(&request)
             .and_then(|response| validate_response(&response).map(|_| response));
 

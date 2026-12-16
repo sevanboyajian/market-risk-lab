@@ -79,3 +79,11 @@ button.retry { padding: 0.1rem 0.7rem; font-size: 0.8rem; background: white; col
 .small { font-size: 0.75rem; margin: 0.2rem 0; word-break: break-all; }
 
 .loading, .fatal { padding: 2rem; }
+
+.live-controls { padding: 0.3rem 1.2rem 0.4rem; font-size: 0.82rem; color: var(--muted); background: var(--panel); border-top: 1px solid var(--line); }
+.live-body { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.3rem; }
+.live-body label { display: flex; flex-direction: column; gap: 0.15rem; color: var(--ink); }
+.live-body input { font: inherit; padding: 0.3rem 0.45rem; border: 1px solid var(--line); border-radius: 6px; }
+.live-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.live-message { color: var(--ink); }
+button.secondary { background: white; color: var(--accent); }

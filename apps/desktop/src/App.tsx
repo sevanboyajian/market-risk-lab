@@ -4,6 +4,7 @@ import { Markdown } from "./Markdown";
 import {
   isCommandError,
   type AppInfo,
+  type InstructorMode,
   type LessonPayload,
   type SessionView,
   type Turn,
@@ -146,15 +147,25 @@ export default function App({ api = tauriApi }: { api?: Api }) {
             <span className="badge badge-demo" data-testid="mode-badge">
               Demo / Mock instructor: scripted responses, not AI
             </span>
-          ) : (
+          ) : info.liveIsAi ? (
             <span className="badge badge-live" data-testid="mode-badge">
-              Live AI instructor
+              Live AI instructor{info.liveModel ? ` · ${info.liveModel}` : ""}
+            </span>
+          ) : (
+            <span className="badge badge-demo" data-testid="mode-badge">
+              Gateway test mode: scripted responses, not AI
             </span>
           )}
-          {!info.liveAvailable && (
-            <span className="live-unavailable" title={info.liveUnavailableReason}>
-              Live AI: not available
-            </span>
+          {isDemo ? (
+            !info.liveAvailable && (
+              <span className="live-unavailable" title={info.liveUnavailableReason}>
+                Live AI: not connected
+              </span>
+            )
+          ) : (
+            info.liveIsAi && (
+              <span className="live-unavailable">AI can make mistakes. Challenge anything that looks wrong.</span>
+            )
           )}
         </div>
       </header>
@@ -241,6 +252,8 @@ export default function App({ api = tauriApi }: { api?: Api }) {
             </div>
           </form>
 
+          <LiveControls api={api} info={info} onInfo={setInfo} busy={requestingId !== null} />
+
           {isDemo && (
             <details className="demo-controls">
               <summary>Demo controls</summary>
@@ -279,7 +292,7 @@ function TurnItem({
           {turn.instructorMode === "demo" ? (
             <span className="badge badge-demo">Demo · scripted, not AI</span>
           ) : (
-            <span className="badge badge-live">Live AI</span>
+            <span className="badge badge-live">Live AI{turn.model ? ` · ${turn.model}` : ""}</span>
           )}
           <time>{formatTime(turn.createdAt)}</time>
         </div>
@@ -315,5 +328,117 @@ function TurnItem({
       <p className="student-text">{turn.content}</p>
       {status}
     </li>
+  );
+}
+
+/** Connects this computer to the course's AI gateway and switches modes. */
+function LiveControls({
+  api,
+  info,
+  onInfo,
+  busy,
+}: {
+  api: Api;
+  info: AppInfo;
+  onInfo: (info: AppInfo) => void;
+  busy: boolean;
+}) {
+  const [url, setUrl] = useState("");
+  const [token, setToken] = useState("");
+  const [working, setWorking] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const run = async (action: () => Promise<AppInfo>, success: string) => {
+    setWorking(true);
+    setMessage(null);
+    try {
+      onInfo(await action());
+      setMessage(success);
+    } catch (err) {
+      setMessage(errorMessage(err));
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  const switchTo = (mode: InstructorMode) =>
+    run(
+      () => api.setInstructorMode(mode),
+      mode === "live" ? "Live AI instructor selected." : "Demo instructor selected.",
+    );
+
+  return (
+    <details className="live-controls">
+      <summary>Live AI instructor</summary>
+      {info.liveAvailable ? (
+        <div className="live-body">
+          <p className="small">
+            Connected to <span className="mono">{info.liveGatewayUrl}</span>
+            {info.liveModel ? ` (model: ${info.liveModel})` : ""}. The token is kept in this computer's credential store.
+          </p>
+          <div className="live-actions">
+            {info.instructorMode === "live" ? (
+              <button type="button" disabled={working || busy} onClick={() => void switchTo("demo")}>
+                Use Demo instructor
+              </button>
+            ) : (
+              <button type="button" disabled={working || busy} onClick={() => void switchTo("live")}>
+                Use Live AI instructor
+              </button>
+            )}
+            <button
+              type="button"
+              className="secondary"
+              disabled={working || busy}
+              onClick={() => void run(() => api.disconnectLive(), "Disconnected. The saved token was removed.")}
+            >
+              Disconnect this computer
+            </button>
+          </div>
+        </div>
+      ) : (
+        <form
+          className="live-body"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run(async () => {
+              const result = await api.connectLive(url, token);
+              setToken("");
+              return result;
+            }, "Connected to the gateway. New messages go to the gateway instructor.");
+          }}
+        >
+          <p className="small">{info.liveUnavailableReason}</p>
+          <label>
+            Gateway address
+            <input
+              type="url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://mrl-ai-gateway.example.workers.dev"
+              autoComplete="off"
+            />
+          </label>
+          <label>
+            Installation token
+            <input
+              type="password"
+              value={token}
+              onChange={(e) => setToken(e.target.value)}
+              placeholder="mrl_..."
+              autoComplete="off"
+            />
+          </label>
+          <button type="submit" disabled={working || busy || !url.trim() || !token.trim()}>
+            {working ? "Connecting…" : "Connect"}
+          </button>
+        </form>
+      )}
+      {message && (
+        <p className="small live-message" role="status">
+          {message}
+        </p>
+      )}
+    </details>
   );
 }

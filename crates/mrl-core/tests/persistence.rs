@@ -31,13 +31,36 @@ fn demo() -> Arc<DemoInstructor> {
 fn migrations_are_repeatable_on_clean_and_existing_databases() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mrl.sqlite3");
-    assert_eq!(Store::open(&path).unwrap().schema_version().unwrap(), 1);
+    assert_eq!(Store::open(&path).unwrap().schema_version().unwrap(), 2);
     // Reopening applies nothing new and does not fail.
-    assert_eq!(Store::open(&path).unwrap().schema_version().unwrap(), 1);
+    assert_eq!(Store::open(&path).unwrap().schema_version().unwrap(), 2);
     assert_eq!(
         Store::open_in_memory().unwrap().schema_version().unwrap(),
-        1
+        2
     );
+}
+
+#[test]
+fn settings_survive_reopen_and_can_be_cleared() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mrl.sqlite3");
+    {
+        let mut store = Store::open(&path).unwrap();
+        assert_eq!(store.get_setting("gateway_url").unwrap(), None);
+        store
+            .set_setting("gateway_url", "https://a.example")
+            .unwrap();
+        store
+            .set_setting("gateway_url", "https://b.example")
+            .unwrap();
+    }
+    let mut store = Store::open(&path).unwrap();
+    assert_eq!(
+        store.get_setting("gateway_url").unwrap().as_deref(),
+        Some("https://b.example")
+    );
+    store.delete_setting("gateway_url").unwrap();
+    assert_eq!(store.get_setting("gateway_url").unwrap(), None);
 }
 
 #[test]
@@ -211,4 +234,69 @@ fn empty_input_is_rejected_without_saving() {
         Err(ServiceError::Input(_))
     ));
     assert!(service.open_session().unwrap().turns.is_empty());
+}
+
+/// A stand-in for the gateway provider: labels its responses as Live AI.
+struct FakeLive;
+
+impl mrl_core::instructor::InstructorProvider for FakeLive {
+    fn mode(&self) -> InstructorMode {
+        InstructorMode::Live
+    }
+
+    fn respond(
+        &self,
+        request: &mrl_core::instructor::InstructorRequest,
+    ) -> Result<mrl_core::instructor::InstructorResponse, mrl_core::instructor::ProviderError> {
+        Ok(mrl_core::instructor::InstructorResponse {
+            feedback: format!("Live feedback on: {}", request.student_message),
+            detail: Default::default(),
+            mode: InstructorMode::Live,
+            provider: "fake-gateway".into(),
+            model: Some("fake-model".into()),
+            scope_assessment: ScopeCategory::InScope,
+            gating_outcome: mrl_core::model::GatingOutcome::Answered,
+        })
+    }
+}
+
+#[test]
+fn switching_provider_keeps_the_session_and_labels_each_turn() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mrl.sqlite3");
+    let service = service_at(&path, demo());
+    let session = service.open_session().unwrap().session;
+
+    let first = service
+        .submit(&session.id, "VIX measures expected volatility.")
+        .unwrap();
+    service.request_feedback(&first.id).unwrap();
+
+    service.set_provider(Arc::new(FakeLive)).unwrap();
+    assert_eq!(service.instructor_mode(), InstructorMode::Live);
+    let second = service
+        .submit(&session.id, "It does not show direction.")
+        .unwrap();
+    let result = service.request_feedback(&second.id).unwrap();
+    assert_eq!(
+        result.instructor_turn.instructor_mode,
+        Some(InstructorMode::Live)
+    );
+    assert_eq!(result.instructor_turn.model.as_deref(), Some("fake-model"));
+
+    drop(service);
+    let reopened = service_at(&path, demo());
+    let view = reopened.open_session().unwrap();
+    assert!(view.resumed);
+    assert_eq!(view.session.id, session.id);
+    let modes: Vec<_> = view
+        .turns
+        .iter()
+        .filter(|t| t.role == TurnRole::Instructor)
+        .map(|t| t.instructor_mode)
+        .collect();
+    assert_eq!(
+        modes,
+        vec![Some(InstructorMode::Demo), Some(InstructorMode::Live)]
+    );
 }

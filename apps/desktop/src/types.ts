@@ -69,13 +69,18 @@ export interface LessonPayload {
 export interface AppInfo {
   appVersion: string;
   instructorMode: InstructorMode;
+  /** True when this computer has a gateway address and token configured. */
   liveAvailable: boolean;
   liveUnavailableReason: string;
+  liveGatewayUrl: string | null;
+  liveModel: string | null;
+  /** False when the gateway runs its local test mock: replies are not AI. */
+  liveIsAi: boolean;
   simulateFailure: boolean;
   databasePath: string;
 }
 
-export type CommandErrorKind = "input" | "store" | "busy" | "provider" | "internal";
+export type CommandErrorKind = "input" | "store" | "busy" | "provider" | "config" | "internal";
 
 export interface CommandError {
   kind: CommandErrorKind;
