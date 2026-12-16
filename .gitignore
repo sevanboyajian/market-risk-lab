@@ -1,0 +1,27 @@
+# Rust build output
+/target/
+
+# Node / Vite
+node_modules/
+dist/
+*.local
+
+# Tauri generated schemas
+apps/desktop/src-tauri/gen/schemas
+
+# Local databases may contain student content: never commit them
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+
+# Secrets
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.tsbuildinfo

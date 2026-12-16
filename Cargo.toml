@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/mrl-core", "apps/desktop/src-tauri"]
+
+[workspace.package]
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+# Release profile for the desktop build (profiles must live at the workspace root).
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
