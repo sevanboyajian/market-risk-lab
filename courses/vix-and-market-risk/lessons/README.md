@@ -17,7 +17,7 @@ Each lesson should combine:
 7. Optional knowledge checks and explicit completion criteria; multiple-choice must not substitute for teach-back.
 8. References and instructor guardrails.
 
-The tutor should adapt the depth of explanation to demonstrated proficiency. Experience is not a substitute for checking understanding. Ask one focused question at a time and do not reveal the answer before the learner has had a chance to reason. Treat each narrative response as an invitation to continue the dialogue, not as a final quiz submission.
+The tutor should adapt the depth of explanation to demonstrated proficiency. Experience is not a substitute for checking understanding. **After every student response, the instructor must provide meaningful, individualized feedback before proceeding.** This includes answers, questions, challenges, partial answers, calculations, uncertainty, and “I don't know.” At minimum, acknowledge the substance, identify what is sound, address any gap or misconception, and offer a useful next step. A strong answer receives specific confirmation and an appropriate extension; an uncertain answer receives a supportive hint or smaller step; a direct question receives an answer. Never ignore a turn, give generic praise in place of feedback, or move on without responding. Ask one focused question at a time and do not reveal the answer before the learner has had a chance to reason. Treat each narrative response as an invitation to continue the dialogue, not as a final quiz submission.
 
 ## Part I — VIX Foundations
 
