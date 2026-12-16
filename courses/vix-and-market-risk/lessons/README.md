@@ -4,17 +4,20 @@ This directory contains the authored lesson materials for the first course.
 
 ## Teaching contract
 
-The course is an interactive portfolio-management practicum, not a sequence of passive articles. Each lesson should combine:
+The course is an interactive portfolio-management practicum, not a sequence of passive articles or multiple-choice tests. The primary student experience is a narrative conversation with an AI instructor. Students must be able to type explanations, ask questions, challenge the tutor, state assumptions, and describe decisions in their own words. Multiple-choice checks are supplementary.
+
+Each lesson should combine:
 
 1. Clear learning objectives and prerequisites.
 2. A technically grounded explanation.
 3. Worked examples with stated assumptions.
-4. A learner-first exercise: ask for reasoning before revealing the model explanation.
-5. Feedback that distinguishes sound reasoning from lucky outcomes.
-6. A knowledge check and explicit completion criteria.
-7. References and instructor guardrails.
+4. A learner-first narrative exercise in which the student responds in free text before the model explanation is revealed.
+5. A multi-turn tutor dialogue: acknowledge, probe, scaffold, invite revision, and synthesize.
+6. Feedback that distinguishes sound reasoning from lucky outcomes.
+7. Optional knowledge checks and explicit completion criteria; multiple-choice must not substitute for teach-back.
+8. References and instructor guardrails.
 
-The tutor should adapt the depth of explanation to demonstrated proficiency. Experience is not a substitute for checking understanding. Ask one focused question at a time and do not reveal the answer before the learner has had a chance to reason.
+The tutor should adapt the depth of explanation to demonstrated proficiency. Experience is not a substitute for checking understanding. Ask one focused question at a time and do not reveal the answer before the learner has had a chance to reason. Treat each narrative response as an invitation to continue the dialogue, not as a final quiz submission.
 
 ## Part I — VIX Foundations
 
