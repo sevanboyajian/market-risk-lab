@@ -2,6 +2,13 @@
 
 All notable project and curriculum changes are recorded here. Dates use ISO 8601.
 
+## 2026-12-16 — Live AI instructor gateway and desktop Live mode
+
+- Added `services/ai-gateway`, a Cloudflare Worker that holds the provider key and applies the six gating layers of `docs/architecture.md` §5A: per-installation revocable tokens (hashed in D1), request limits, deterministic rules plus a scope classifier, a server-held instructor policy with the canonical Lesson 1 bundled at build time, structured output, output screening, and per-installation counters without student text. Configured for Claude Haiku 5.5 only (low-cost testing).
+- Added a Live AI mode to the desktop app: connect with a gateway address and installation token (token kept in Windows Credential Manager), switch between Live and Demo, per-turn model labels, and SQLite migration 0002 for non-secret settings.
+- Added a Linux end-to-end check (`scripts/e2e`) of the desktop app against the local gateway, including close and relaunch.
+- Not yet done: deployment (needs the owner's accounts), instructor and red-team test sets against the real model, misuse thresholds.
+
 ## 2026-12-16 — Prototype 1 desktop app (Demo mode)
 
 - Added the Rust workspace with `crates/mrl-core` (lesson loading, SQLite store with versioned migration, conversation workflow, provider-neutral instructor interface, Demo / Mock instructor, local scope classification) and its unit and integration tests.

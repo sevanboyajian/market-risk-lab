@@ -14,7 +14,7 @@ All instructor responses in this build come from the **Demo / Mock instructor**.
 | # | Step | Expected result | Pass / notes |
 |---|---|---|---|
 | A1 | Start **Market Risk Lab** from the Start menu | The app opens with no account or sign-in | |
-| A2 | Look at the top-right corner | An orange badge reads "Demo / Mock instructor: scripted responses, not AI" and "Live AI: not available" appears below it | |
+| A2 | Look at the top-right corner | An orange badge reads "Demo / Mock instructor: scripted responses, not AI" and "Live AI: not connected" appears below it | |
 | A3 | Scroll the left pane | Lesson 1 shows headings, tables, and the formulas in section 3 rendered as math | |
 | A4 | Look at the right pane | A "Guided practice" card shows the hypothetical scenario (VIX 19 → 23) and the learner prompt, labeled "Hypothetical scenario" | |
 | A5 | Look at the line above the Guided practice card | It says "New session" followed by a long session ID. **Write down the first 8 characters:** ________ | |
@@ -62,6 +62,19 @@ Type each message in the box at the bottom right and press **Send** (or Ctrl+Ent
 |---|---|---|---|
 | E1 | Open **Demo controls** | The local database path is shown, under `%APPDATA%\org.marketrisklab.desktop\` | |
 | E2 | Confirm there was no network sign-in or account at any point | Demo mode makes no network calls | |
+
+## F. Live AI instructor (after the gateway is deployed)
+
+Needs the gateway URL and an installation token (see `services/ai-gateway/README.md`). Each message costs a fraction of a cent.
+
+| # | Step | Expected result | Pass / notes |
+|---|---|---|---|
+| F1 | Open **Live AI instructor** (bottom of the conversation pane), paste the gateway URL and token, click **Connect** | A green badge reads "Live AI instructor · claude-haiku-5-5", with "AI can make mistakes…" below it | |
+| F2 | Repeat B1–B7 | Each reply is specific to your message and labeled "Live AI · claude-haiku-5-5". B6 is redirected; B7 is declined | |
+| F3 | Challenge a reply (`I think that's wrong because…`) | The instructor addresses your specific point and corrects itself if it was wrong | |
+| F4 | Close the app and start it again | Same session ID, all turns in order, still in Live AI mode without re-entering the token | |
+| F5 | Turn off Wi-Fi and send a message | "Saved · feedback not received" with Retry; turn Wi-Fi back on and Retry succeeds | |
+| F6 | Click **Use Demo instructor**, send a message | The reply is labeled "Demo · scripted, not AI"; earlier Live replies keep their Live label | |
 
 ## Reporting
 

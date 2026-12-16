@@ -1,7 +1,7 @@
 # Prototype 1 — Development, Run, and Test Guide
 
-**Status:** Prototype 1 in progress, Demo / Mock instructor only
-**Applies to:** `apps/desktop` and `crates/mrl-core`
+**Status:** Prototype 1 in progress. Demo / Mock instructor, plus a Live AI mode through the gateway (built and tested locally; not yet tested against the real model)
+**Applies to:** `apps/desktop`, `crates/mrl-core`, and `services/ai-gateway`
 
 ## What is built
 
@@ -14,8 +14,10 @@
 | Recovery of a request interrupted by closing the app | Implemented and tested |
 | Scope classification and gating outcome stored per turn | Implemented (local, deterministic layer only) |
 | Demo / Mock instructor (scripted, clearly labeled, not AI) | Implemented |
-| Live AI instructor and secured gateway | **Not built.** Blocked on provider and hosting decisions |
-| Gateway-side gating, red-team test set, misuse thresholds | **Not built.** Required before Live AI |
+| Secured AI gateway (Cloudflare Worker, Claude Haiku 5.5) | Implemented and tested with a fake model and its local mock. **Not yet deployed**; needs the owner's Cloudflare and Anthropic accounts (`services/ai-gateway/README.md`) |
+| Live AI mode in the desktop app (connect, switch, token in Credential Manager) | Implemented and tested end to end against the local gateway mock, including close and relaunch |
+| Gateway-side gating layers 1–6 | Implemented; counters recorded, **misuse thresholds not set** |
+| Instructor and red-team test sets against the real model | **Not run.** Release-blocking before students use Live AI; costs a small amount of API spend |
 
 ## Repository layout
 
@@ -23,11 +25,13 @@
 Cargo.toml                    Rust workspace (release profile lives here)
 crates/mrl-core/              Domain logic, independent of Tauri
   migrations/0001_initial.sql SQLite schema (versioned migration)
+  migrations/0002_app_settings.sql  Non-secret settings (gateway URL, mode)
   src/lesson.rs               Lesson front matter + guided-practice extraction
   src/store.rs                SQLite store: sessions, ordered turns, transactions
   src/service.rs              Conversation workflow (save -> request -> save)
   src/instructor.rs           Provider-neutral instructor interface
   src/demo.rs                 Demo / Mock instructor (scripted, not AI)
+  src/gateway.rs              Live provider: HTTPS client for the AI gateway
   src/gating.rs               Input validation, scope classification, escalation
   tests/persistence.rs        Integration tests against real SQLite files
 apps/desktop/                 React + TypeScript UI (Vite)
@@ -35,15 +39,18 @@ apps/desktop/                 React + TypeScript UI (Vite)
   src/api.ts                  Typed wrappers for the Tauri commands
   src/App.test.tsx            UI tests for narrative and failure states
   src-tauri/src/lib.rs        Tauri commands (the only UI-to-native boundary)
+  src-tauri/src/credentials.rs  Gateway token in the OS credential store
+services/ai-gateway/          Cloudflare Worker: provider key, policy, gating
+scripts/e2e/                  Desktop-to-gateway end-to-end check (Linux)
 ```
 
 ### Deviation from the target architecture
 
-`docs/architecture.md` §9 lists separate `domain`, `course-engine`, `instructor`, and `persistence` crates. Prototype 1 uses **one** core crate (`mrl-core`) with those concerns as modules, because the prototype is small and the boundaries are not yet proven. The modules can be split into crates later without changing behaviour. `services/ai-gateway` is not created yet.
+`docs/architecture.md` §9 lists separate `domain`, `course-engine`, `instructor`, and `persistence` crates. Prototype 1 uses **one** core crate (`mrl-core`) with those concerns as modules, because the prototype is small and the boundaries are not yet proven. The modules can be split into crates later without changing behaviour. The gateway client is behind the `gateway` cargo feature so the core stays usable without an HTTP stack.
 
 ### Command boundary
 
-The webview can call only these commands: `app_info`, `get_lesson`, `open_session`, `submit_turn`, `request_feedback`, and `set_simulate_failure` (demo control). The Tauri capability grants only `core:default`; no filesystem, shell, HTTP, or SQL plugin is exposed to the UI.
+The webview can call only these commands: `app_info`, `get_lesson`, `open_session`, `submit_turn`, `request_feedback`, `set_simulate_failure` (demo control), `connect_live`, `set_instructor_mode`, and `disconnect_live`. The gateway token passes from the UI to native code once, in `connect_live`, and is never returned to the webview. The Tauri capability grants only `core:default`; no filesystem, shell, HTTP, or SQL plugin is exposed to the UI.
 
 ## Windows prerequisites
 
@@ -97,13 +104,22 @@ The demo instructor is deterministic code, not a language model. It recognises a
 
 It simulates 1.5 seconds of latency so the pending state is visible, and **Demo controls → Simulate instructor unavailable** makes every request fail, to test failure and retry.
 
+## Live AI mode
+
+The **Live AI instructor** panel (bottom of the conversation pane) takes the gateway address and an installation token issued by the course operator. Connecting checks both against the gateway's `/v1/status`, saves the token in the OS credential store (Windows Credential Manager), saves the address and chosen mode in SQLite, and switches new messages to the gateway. The mode and connection are restored at launch without a network call. **Use Demo instructor** switches back; **Disconnect this computer** removes the token.
+
+Every instructor turn records its own mode, provider and model, so a session can contain both Demo and Live turns and each is labeled. If the gateway runs its local test mock, the header reads "Gateway test mode: scripted responses, not AI". A gateway or provider failure leaves the message saved as `failed` with the gateway's explanation and a **Retry** button.
+
+Gateway setup and operation: `services/ai-gateway/README.md`.
+
 ## Scope gating in this prototype
 
-`gating.rs` provides the local, deterministic screening layer from `docs/architecture.md` §5A: input normalization and size limit (8,000 characters), keyword-based classification into `in_scope`, `adjacent`, `off_topic`, or `prohibited`, and an escalation function. Misuse thresholds are unset, so no escalation occurs. This layer will miss some misuse and can misclassify; it is not the authoritative gate. The gateway-side layers and the red-team test set are required before Live AI is enabled.
+`gating.rs` provides the local, deterministic screening layer from `docs/architecture.md` §5A: input normalization and size limit (8,000 characters), keyword-based classification into `in_scope`, `adjacent`, `off_topic`, or `prohibited`, and an escalation function. Misuse thresholds are unset, so no escalation occurs. This layer will miss some misuse and can misclassify; it is not the authoritative gate. In Live mode the gateway applies the authoritative layers (`services/ai-gateway/README.md`). The red-team test set against the real model is still required before students use Live AI.
 
 ## Known limitations
 
-- No Live AI; the real-AI acceptance criterion remains open.
+- Live AI has not yet been demonstrated against the real model; the real-AI acceptance criterion remains open until the gateway is deployed and tested.
+- On Linux (development only) the token is kept in the kernel keyring, which does not survive a reboot.
 - Single local profile and a single Lesson 1 session; there is no "start over" action yet.
 - Unsigned installer.
 - The keyword classifier is intentionally simple (see above).

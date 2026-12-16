@@ -12,10 +12,11 @@ Early curriculum and product design. The curriculum map is a working draft, not 
 
 ## Running Prototype 1
 
-Prototype 1 is a Windows desktop app (Tauri 2, Rust, React) for the Lesson 1 learning journey, currently with a clearly labeled **Demo / Mock instructor** (scripted, not AI). See:
+Prototype 1 is a Windows desktop app (Tauri 2, Rust, React) for the Lesson 1 learning journey. It has a clearly labeled **Demo / Mock instructor** (scripted, not AI) and a **Live AI** mode that talks to the course's secured AI gateway (`services/ai-gateway`, a Cloudflare Worker using Claude Haiku 5.5). See:
 
 - `docs/prototype-1-development.md` — prerequisites, build/run/test commands, layout, and known limitations.
 - `docs/prototype-1-hand-test-checklist.md` — step-by-step manual acceptance test.
+- `services/ai-gateway/README.md` — gateway setup (accounts, deploy, tokens) and operation.
 
 Quick start (Windows, from `apps\desktop`): `npm ci` then `npm run tauri dev`.
 
