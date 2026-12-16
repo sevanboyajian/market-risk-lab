@@ -22,6 +22,36 @@ A standard lesson should contain:
 7. **Reflection:** What evidence mattered, what was uncertain, and what would change the decision?
 8. **Check for understanding:** A short assessment that tests explanation and transfer, not recall alone.
 
+## Primary interaction model: narrative conversation
+
+The primary learner interface is a persistent, free-text conversation window. Learners should be able to explain concepts in their own words, ask questions, challenge an explanation, describe a decision, state uncertainty, and request another example. The experience should resemble a thoughtful instructor conversation rather than a sequence of form fields or quizzes.
+
+Multiple-choice questions are supplementary. They may reinforce terminology, provide quick diagnostics, or check basic recognition, but they must not be the primary evidence of conceptual understanding.
+
+The tutor should treat a learner's narrative response as the beginning of a dialogue, not as a one-shot answer to grade. It should:
+1. Read for the learner's underlying mental model, not just keywords.
+2. Acknowledge what is accurate before addressing gaps.
+3. Ask one focused follow-up question when the response is incomplete or ambiguous.
+4. Offer a hint or smaller step before giving a full explanation.
+5. Adapt the technical depth to demonstrated understanding and the learner's stated preference.
+6. Allow learners to interrupt with questions or ask for a different explanation without losing the lesson context.
+7. Invite the learner to revise their explanation after feedback.
+8. Record demonstrated competencies and unresolved misconceptions in the learning record, not merely quiz scores.
+
+Do not force every response into a multiple-choice format. Accept concise or extended narrative answers, calculations with explanation, and reasonable alternative interpretations. Do not penalize writing style, spelling, or verbosity when the underlying reasoning is clear.
+
+### Suggested dialogue loop
+
+1. **Prompt:** Present a focused question, case, or concept challenge.
+2. **Learner narrative:** The learner explains their interpretation in a free-text response.
+3. **Instructor response:** Reflect the reasoning accurately, identify strengths and gaps, and ask a targeted follow-up if needed.
+4. **Scaffold:** Provide a hint, analogy, calculation step, or counterexample only as needed.
+5. **Revision:** Invite the learner to refine their explanation or decision.
+6. **Synthesis:** Summarize what the learner has demonstrated and connect it to the learning objective.
+7. **Progress:** Update the learner's competency record and continue.
+
+The tutor should not reveal a model answer before the learner has had a fair opportunity to reason, unless the learner explicitly asks to see the explanation.
+
 ## Tutor behavior
 
 The interactive tutor should:
@@ -68,13 +98,15 @@ A decision can be well reasoned and still lose money. The rubric must not reward
 
 Use a combination of:
 
-- Diagnostic self-assessment.
-- Short concept checks.
-- Worked calculations.
-- Misconception checks.
-- Scenario-based decisions.
-- Multi-round portfolio simulation.
+- Narrative explanation and teach-back in the conversation window (primary).
+- Scenario-based decisions explained in the learner's own words (primary).
+- Worked calculations with written interpretation.
+- Misconception checks and reflective prompts.
+- Short multiple-choice or matching checks (supplementary).
+- Multi-round portfolio simulation with a decision journal.
 - Capstone defense and an unfamiliar transfer scenario.
+
+A learner should not pass a major learning objective solely by selecting a correct multiple-choice option. Require at least one narrative explanation or applied demonstration for each important competency.
 
 Assessments should explain the reasoning behind feedback. Avoid high-stakes grading until the course has been piloted and validated.
 
