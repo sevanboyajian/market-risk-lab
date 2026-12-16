@@ -38,7 +38,11 @@ impl Store {
     /// Opens (or creates) the database file and applies pending migrations.
     pub fn open(path: &Path) -> StoreResult<Self> {
         let conn = Connection::open(path)?;
-        conn.pragma_update(None, "journal_mode", "WAL")?;
+        // Rollback journal (not WAL): a single-user desktop app gains nothing
+        // from WAL, and Tauri may exit without dropping the connection, which
+        // would leave -wal/-shm files behind. FULL sync favours durability.
+        conn.pragma_update(None, "journal_mode", "DELETE")?;
+        conn.pragma_update(None, "synchronous", "FULL")?;
         Self::init(conn)
     }
 

@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import App from "./App";
-import { normalizeMath } from "./Markdown";
+import { Markdown, normalizeMath } from "./Markdown";
 import type { Api } from "./api";
 import type { CommandError, SessionView, Turn } from "./types";
 
@@ -185,5 +185,10 @@ describe("App", () => {
 describe("normalizeMath", () => {
   it("converts \\[ \\] display math to $$ blocks for rendering", () => {
     expect(normalizeMath("a \\[ x^2 \\] b")).toBe("a $$\nx^2\n$$ b");
+  });
+
+  it("renders lesson display math with KaTeX", () => {
+    const { container } = render(<Markdown source={"\\[\n0.20 \\times \\sqrt{30/365} \\approx 0.0574\n\\]"} />);
+    expect(container.querySelector(".katex-display")).not.toBeNull();
   });
 });

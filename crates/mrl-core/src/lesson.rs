@@ -185,7 +185,8 @@ mod tests {
 
     #[test]
     fn accepts_crlf_line_endings() {
-        let crlf = LESSON_1.replace('\n', "\r\n");
+        // Normalize first: a Windows checkout with core.autocrlf may already be CRLF.
+        let crlf = LESSON_1.replace("\r\n", "\n").replace('\n', "\r\n");
         let lesson = parse_lesson(&crlf).unwrap();
         assert_eq!(lesson.meta.lesson_version, "0.1.0");
     }

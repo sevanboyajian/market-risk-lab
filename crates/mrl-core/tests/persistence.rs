@@ -70,6 +70,10 @@ fn session_and_turns_survive_reopen_in_order() {
         (view.session.id, view.turns)
     }; // service and database connection dropped here
 
+    // Rollback-journal mode leaves no -wal/-shm side files after close.
+    assert!(!dir.path().join("mrl.sqlite3-wal").exists());
+    assert!(!dir.path().join("mrl.sqlite3-shm").exists());
+
     let service = service_at(&path, demo());
     let view = service.open_session().unwrap();
     assert!(view.resumed);
