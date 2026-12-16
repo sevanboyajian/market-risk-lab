@@ -17,6 +17,8 @@ Early curriculum and product design. The curriculum map is a working draft, not 
 - `docs/technical-standards.md` — accuracy, simulation, accounting, and safety requirements.
 - `docs/architecture.md` — approved local-first desktop architecture and data boundaries.
 - `docs/implementation-roadmap.md` — phased MVP delivery plan and acceptance criteria.
+- `docs/prototype-1-specification.md` — the first end-to-end desktop prototype scope and acceptance tests.
+- `CLAUDE.md` — project instructions and non-negotiable implementation rules for Claude Code.
 - `docs/ai-instructor-model-strategy.md` — adaptive model selection, routing, reliability safeguards, and cost controls.
 - `courses/vix-and-market-risk/curriculum-map-v0.2.md` — detailed working curriculum map.
 - `CHANGELOG.md` — material project and curriculum changes.
