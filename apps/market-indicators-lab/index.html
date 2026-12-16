@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Risk Lab | Indicators Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2b;--panel2:#172237;--line:#26344b;--muted:#91a0b8;--text:#e8eef8;--blue:#69a7ff;--cyan:#54d4d0;--red:#ff7b86;--green:#4ed3a0;--amber:#f2c36b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1a2b49 0,transparent 48%),var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#0b1020d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.02em}.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#438bff,#48d5c0);display:grid;place-items:center;color:#071323;font-weight:900}.brand small{display:block;color:var(--muted);font-weight:500;letter-spacing:.12em;font-size:9px}
+.header-right{display:flex;gap:12px;align-items:center}.pill{border:1px solid #755d2e;color:#f3ce83;background:#332918;padding:5px 10px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.08em}.status{color:var(--muted);font-size:12px}
+main{max-width:1500px;margin:0 auto;padding:25px 28px 40px}.page-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px;gap:20px}.eyebrow{color:var(--cyan);font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}.page-head h1{font-size:25px;letter-spacing:-.03em;margin:5px 0 3px}.sub{color:var(--muted);font-size:12px}.date-chip{font-variant-numeric:tabular-nums;border:1px solid var(--line);background:var(--panel);padding:9px 13px;border-radius:9px;color:#dce7f7;white-space:nowrap}
+.warning{display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid #66502b;background:#251f16;color:#e9c985;border-radius:9px;font-size:12px;margin-bottom:17px}.warning strong{color:#ffe0a0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.metric,.panel{background:linear-gradient(180deg,#151f32,#111a2a);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #00000017}.metric{padding:14px 16px}.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.symbol{font-weight:800;color:#d9e6fa;letter-spacing:.06em}.metric-value{font-size:25px;font-weight:700;letter-spacing:-.04em;margin:8px 0 2px;font-variant-numeric:tabular-nums}.metric-change{font-size:11px;font-weight:700}.positive{color:var(--green)}.negative{color:var(--red)}.neutral{color:var(--muted)}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(310px,1fr);gap:14px}.panel{padding:15px 16px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:10px}.panel-title{font-size:13px;font-weight:750}.panel-sub{font-size:10px;color:var(--muted);margin-top:3px}.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:10px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.chart-wrap{position:relative;height:245px;width:100%}canvas{display:block;width:100%;height:100%;cursor:crosshair}.chart-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:7px}.side-stack{display:grid;grid-template-rows:1fr 1fr;gap:14px}.side-stack .chart-wrap{height:105px}.sector-panel{margin-top:14px}.sector-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:14px}.sector{background:#0d1626;border:1px solid #25344a;border-radius:8px;padding:10px}.sector-top{display:flex;justify-content:space-between;gap:6px;font-size:11px}.sector-name{color:#cbd7e8;font-weight:700}.sector-value{font-variant-numeric:tabular-nums;font-weight:750}.bar{height:5px;background:#25334a;border-radius:8px;margin-top:9px;overflow:hidden}.bar>span{display:block;height:100%;border-radius:8px}
+.controls{margin-top:14px;padding:15px 17px;display:grid;grid-template-columns:auto minmax(140px,1fr) auto;gap:18px;align-items:center}.control-actions{display:flex;gap:7px}.btn{border:1px solid #33445e;background:#1b2940;color:#dce8fa;padding:8px 11px;border-radius:7px;font-weight:700;font-size:11px;cursor:pointer}.btn:hover{background:#263955}.btn.primary{background:#2459a2;border-color:#3676ca;color:white}.btn:disabled{opacity:.35;cursor:not-allowed}.scrubber label{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-bottom:5px}.scrubber input{width:100%;accent-color:#68a8ff}.speed{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}.speed select{background:#172237;color:#e8eef8;border:1px solid #33445e;border-radius:6px;padding:6px}
+.insight-row{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:14px}.readout{padding:13px 15px;background:#101b2b;border:1px solid var(--line);border-radius:10px}.readout h3{margin:0 0 5px;font-size:11px}.readout p{margin:0;color:#aebbd0;font-size:11px}.readout strong{color:#e8eef8}.footnote{color:#73839c;font-size:10px;margin:17px 2px 0}
+@media(max-width:950px){.grid-main{grid-template-columns:1fr}.side-stack{grid-template-columns:1fr 1fr;grid-template-rows:auto}.metrics{grid-template-columns:repeat(2,1fr)}.sector-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){header{padding:0 14px}main{padding:18px 13px 30px}.status{display:none}.page-head{align-items:start;flex-direction:column}.metrics{gap:8px}.metric{padding:11px}.metric-value{font-size:21px}.side-stack{grid-template-columns:1fr}.controls{grid-template-columns:1fr;gap:12px}.control-actions{justify-content:space-between}.sector-grid{grid-template-columns:repeat(2,1fr)}.insight-row{grid-template-columns:1fr}.chart-wrap{height:220px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark">M</div><div>MARKET RISK LAB<small>INDICATORS LAB / PROTOTYPE 01</small></div></div>
+ <div class="header-right"><span class="status">LOCAL SESSION · DAILY INTERVAL</span><span class="pill">ILLUSTRATIVE DATA</span></div>
+</header>
+<main>
+ <div class="page-head"><div><div class="eyebrow">Market structure workspace</div><h1>Market Indicators Dashboard</h1><div class="sub">Explore the relationship between index price action, volatility, and sector leadership.</div></div><div class="date-chip" id="dateChip">—</div></div>
+ <div class="warning"><span>ⓘ</span><span><strong>Sample data — not actual market history.</strong> All prices and indicator values are generated for interface testing. No trading decisions should be based on this dataset.</span></div>
+ <section class="metrics">
+  <div class="metric"><div class="metric-top"><span>S&amp;P 500 ETF</span><span class="symbol">SPY</span></div><div class="metric-value" id="spyVal">—</div><div class="metric-change" id="spyChg">—</div></div>
+  <div class="metric"><div class="metric-top"><span>Nasdaq 100 ETF</span><span class="symbol">QQQ</span></div><div class="metric-value" id="qqqVal">—</div><div class="metric-change" id="qqqChg">—</div></div>
+  <div class="metric"><div class="metric-top"><span>CBOE Volatility Index</span><span class="symbol">VIX</span></div><div class="metric-value" id="vixVal">—</div><div class="metric-change" id="vixChg">—</div></div>
+  <div class="metric"><div class="metric-top"><span>Market breadth proxy</span><span class="symbol">ADV / DEC</span></div><div class="metric-value" id="breadthVal">—</div><div class="metric-change" id="breadthChg">Illustrative advancing / declining issues</div></div>
+ </section>
+ <div class="grid-main">
+  <section class="panel">
+   <div class="panel-head"><div><div class="panel-title">Index price action</div><div class="panel-sub">Daily closing levels · synchronized date cursor</div></div><div class="legend"><span><i class="dot" style="background:#69a7ff"></i>SPY</span><span><i class="dot" style="background:#54d4d0"></i>QQQ</span></div></div>
+   <div class="chart-wrap"><canvas id="priceChart" aria-label="SPY and QQQ illustrative price history"></canvas></div>
+   <div class="chart-foot"><span>Indexed view · common base = 100</span><span id="priceRange">—</span></div>
+  </section>
+  <div class="side-stack">
+   <section class="panel"><div class="panel-head"><div><div class="panel-title">Volatility regime</div><div class="panel-sub">Spot VIX · index points</div></div><span class="symbol">VIX</span></div><div class="chart-wrap"><canvas id="vixChart" aria-label="Illustrative VIX history"></canvas></div></section>
+   <section class="panel"><div class="panel-head"><div><div class="panel-title">Daily market breadth</div><div class="panel-sub">Advancing minus declining issues · proxy</div></div><span class="symbol">A − D</span></div><div class="chart-wrap"><canvas id="breadthChart" aria-label="Illustrative market breadth history"></canvas></div></section>
+  </div>
+ </div>
+ <section class="panel sector-panel">
+  <div class="panel-head"><div><div class="panel-title">Sector leadership &amp; rotation</div><div class="panel-sub">Performance since the beginning of the selected comparison window · illustrative ETF returns</div></div><div class="legend"><span><i class="dot" style="background:#69a7ff"></i>Positive</span><span><i class="dot" style="background:#ff7b86"></i>Negative</span></div></div>
+  <div class="sector-grid" id="sectorGrid"></div>
+ </section>
+ <section class="panel controls">
+  <div class="control-actions"><button class="btn" id="backBtn" title="Previous session">◀ Step</button><button class="btn primary" id="playBtn">▶ Replay</button><button class="btn" id="forwardBtn" title="Next session">Step ▶</button><button class="btn" id="resetBtn">Reset</button></div>
+  <div class="scrubber"><label><span>HISTORICAL SESSION REPLAY</span><span id="sessionCount">1 / 120</span></label><input id="dateSlider" type="range" min="0" max="119" value="119"></div>
+  <div class="speed"><label for="speedSelect">Speed</label><select id="speedSelect"><option value="1000">1×</option><option value="500">2×</option><option value="250">4×</option></select></div>
+ </section>
+ <div class="insight-row">
+  <div class="readout"><h3>SESSION READOUT</h3><p id="sessionReadout">Select a session to inspect the aligned market indicators.</p></div>
+  <div class="readout"><h3>HOW TO USE THIS LAB</h3><p>Move the shared date slider, hover over any chart, or use replay to advance one session at a time. The charts remain synchronized. In this prototype, the generated series demonstrate interaction only—not actual historical market behavior.</p></div>
+ </div>
+ <div class="footnote">Market Risk Lab · Prototype 1 · Local browser dashboard · Sample series are deterministic synthetic data. Historical data connectors, VIX futures term structure, verified breadth, and credit spreads are planned additions.</div>
+</main>
+<script>
+(function(){
+"use strict";
+const N=120, $=id=>document.getElementById(id);
+const dates=[];let d=new Date(Date.UTC(2026,0,5));while(dates.length<N){if(d.getUTCDay()!==0&&d.getUTCDay()!==6)dates.push(new Date(d));d.setUTCDate(d.getUTCDate()+1)}
+let seed=93217;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const data={spy:[],qqq:[],vix:[],breadth:[],sectors:{}};
+const sectorDefs=[["XLK","Technology",1.12],["XLF","Financials",.94],["XLE","Energy",.87],["XLI","Industrials",1.02],["XLU","Utilities",.91],["XLY","Discretionary",1.06],["XLP","Staples",.96],["XLV","Health Care",.98],["XLB","Materials",.95],["XLRE","Real Estate",.89]];
+sectorDefs.forEach(s=>data.sectors[s[0]]=[]);
+let spy=600,qqq=520,vix=17.2;
+for(let i=0;i<N;i++){
+ const shock=(i>36&&i<48?-.0055:0)+(i>78&&i<85?.006:0);
+ const market=(rand()-.48)*.018+shock;
+ spy*=1+market;qqq*=1+market*1.27+(rand()-.5)*.009;
+ vix=Math.max(11,Math.min(38,vix+(rand()-.49)*1.15-market*58+(i>38&&i<47?.75:0)));
+ data.spy.push(spy);data.qqq.push(qqq);data.vix.push(vix);
+ data.breadth.push(Math.round((market*12000)+(rand()-.48)*4200));
+ sectorDefs.forEach(([sym,,beta],j)=>{const rotation=(j===0&&i>65?.002:j===4&&i>78?.001:0);const prev=data.sectors[sym];const last=prev.length?prev[prev.length-1]:100;prev.push(last*(1+market*beta+(rand()-.49)*.009+rotation))});
+}
+let idx=N-1,playing=false,timer=null,hoverIndex=null;
+const fmtDate=i=>dates[i].toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
+const pct=(a,b)=>(a/b-1)*100;
+function setIdx(i){idx=Math.max(0,Math.min(N-1,i));$("dateSlider").value=idx;render()}
+function colorClass(v){return v>0?"positive":v<0?"negative":"neutral"}
+function setChange(el,v,suffix="%"){el.textContent=(v>0?"+":"")+v.toFixed(2)+suffix+" vs prior session";el.className="metric-change "+colorClass(v)}
+function draw(id,series,opts={}){
+ const c=$(id),ctx=c.getContext("2d"),w=c.clientWidth,h=c.clientHeight,ratio=window.devicePixelRatio||1;
+ c.width=Math.max(1,Math.floor(w*ratio));c.height=Math.max(1,Math.floor(h*ratio));ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+ const pad={l:opts.compact?34:42,r:12,t:12,b:22},pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+ let vals=series.flatMap(s=>s.values.slice(0,idx+1).filter(Number.isFinite));if(!vals.length)return;
+ let min=Math.min(...vals),max=Math.max(...vals);if(opts.zero){min=Math.min(min,0);max=Math.max(max,0)}let spread=max-min||1;min-=spread*.1;max+=spread*.1;
+ const x=i=>pad.l+(i/(N-1))*pw,y=v=>pad.t+(max-v)/(max-min)*ph;
+ ctx.font="10px system-ui";ctx.fillStyle="#8292aa";ctx.strokeStyle="#26344b";ctx.lineWidth=1;
+ for(let k=0;k<4;k++){const yy=pad.t+k*ph/3;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();const val=max-k*(max-min)/3;ctx.fillText(opts.format?opts.format(val):val.toFixed(0),3,yy+3)}
+ ctx.fillStyle="#8292aa";ctx.fillText(fmtDate(0),pad.l,h-4);ctx.textAlign="right";ctx.fillText(fmtDate(idx),w-pad.r,h-4);ctx.textAlign="left";
+ series.forEach(s=>{ctx.beginPath();let started=false;s.values.slice(0,idx+1).forEach((v,i)=>{if(!Number.isFinite(v))return;const xx=x(i),yy=y(v);if(!started){ctx.moveTo(xx,yy);started=true}else ctx.lineTo(xx,yy)});ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.stroke()});
+ const hi=hoverIndex===null?idx:hoverIndex; if(hi<=idx){const xx=x(hi);ctx.setLineDash([3,4]);ctx.strokeStyle="#d8e4f5aa";ctx.beginPath();ctx.moveTo(xx,pad.t);ctx.lineTo(xx,h-pad.b);ctx.stroke();ctx.setLineDash([]);series.forEach(s=>{const v=s.values[hi];if(Number.isFinite(v)){ctx.beginPath();ctx.arc(xx,y(v),3.5,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill();ctx.strokeStyle="#0c1423";ctx.lineWidth=1.5;ctx.stroke()}})}
+ c._plot={x,pad,pw,ph};
+}
+function renderSectors(){
+ const base=data.spy[0],grid=$("sectorGrid");grid.innerHTML="";
+ sectorDefs.forEach(([sym,name])=>{const arr=data.sectors[sym],ret=pct(arr[idx],arr[0]),width=Math.min(100,Math.abs(ret)*10+2);const div=document.createElement("div");div.className="sector";div.innerHTML='<div class="sector-top"><span class="sector-name">'+sym+' · '+name+'</span><span class="sector-value '+colorClass(ret)+'">'+(ret>0?"+":"")+ret.toFixed(2)+'%</span></div><div class="bar"><span style="width:'+width+'%;background:'+(ret>=0?'#4ed3a0':'#ff7b86')+'"></span></div>';grid.appendChild(div)});
+}
+function render(){
+ const s=data.spy[idx],q=data.qqq[idx],v=data.vix[idx],b=data.breadth[idx];
+ $("dateChip").textContent=fmtDate(idx);$("spyVal").textContent=s.toFixed(2);$("qqqVal").textContent=q.toFixed(2);$("vixVal").textContent=v.toFixed(2);$("breadthVal").textContent=(b>0?"+":"")+b.toLocaleString("en-US");
+ setChange($("spyChg"),pct(s,data.spy[Math.max(0,idx-1)]));setChange($("qqqChg"),pct(q,data.qqq[Math.max(0,idx-1)]));setChange($("vixChg"),v-data.vix[Math.max(0,idx-1)]," pts");
+ $("breadthChg").textContent=b>=0?"More advancing than declining (proxy)":"More declining than advancing (proxy)";$("breadthChg").className="metric-change "+colorClass(b);
+ $("sessionCount").textContent=(idx+1)+" / "+N;$("backBtn").disabled=idx===0;$("forwardBtn").disabled=idx===N-1;
+ const normalizedSpy=data.spy.map(x=>x/data.spy[0]*100),normalizedQ=data.qqq.map(x=>x/data.qqq[0]*100);
+ draw("priceChart",[{values:normalizedSpy,color:"#69a7ff"},{values:normalizedQ,color:"#54d4d0"}],{format:x=>x.toFixed(0)});
+ draw("vixChart",[{values:data.vix,color:"#f2c36b"}],{compact:true,format:x=>x.toFixed(0)});
+ draw("breadthChart",[{values:data.breadth,color:"#b18cff"}],{compact:true,zero:true,format:x=>(x/1000).toFixed(0)+"k"});
+ $("priceRange").textContent=fmtDate(0)+" — "+fmtDate(idx);
+ const spyMove=pct(s,data.spy[0]),vixMove=v-data.vix[0];
+ $("sessionReadout").innerHTML='<strong>'+fmtDate(idx)+':</strong> SPY is '+(spyMove>=0?'up ':'down ')+Math.abs(spyMove).toFixed(2)+'% from the sample start. VIX is '+v.toFixed(2)+' ('+(vixMove>=0?'+':'')+vixMove.toFixed(2)+' points versus the start). The breadth proxy is '+(b>=0?'positive':'negative')+'. Consider whether volatility and breadth confirm the index move; these are synthetic observations, not a real market signal.';
+ renderSectors();
+}
+function stop(){playing=false;clearInterval(timer);timer=null;$("playBtn").textContent="▶ Replay"}
+function play(){if(playing){stop();return}if(idx>=N-1)setIdx(0);playing=true;$("playBtn").textContent="Ⅱ Pause";timer=setInterval(()=>{if(idx>=N-1){stop();return}setIdx(idx+1)},Number($("speedSelect").value))}
+$("backBtn").addEventListener("click",()=>{stop();setIdx(idx-1)});$("forwardBtn").addEventListener("click",()=>{stop();setIdx(idx+1)});$("resetBtn").addEventListener("click",()=>{stop();setIdx(0)});$("playBtn").addEventListener("click",play);$("dateSlider").addEventListener("input",e=>{stop();setIdx(Number(e.target.value))});$("speedSelect").addEventListener("change",()=>{if(playing){stop();play()}});
+["priceChart","vixChart","breadthChart"].forEach(id=>{const c=$(id);c.addEventListener("mousemove",e=>{const r=c.getBoundingClientRect(),p=c._plot;if(!p)return;const local=e.clientX-r.left;hoverIndex=Math.max(0,Math.min(idx,Math.round((local-p.pad.l)/p.pw*(N-1))));$("dateChip").textContent=fmtDate(hoverIndex)+" · chart cursor";drawAll()});c.addEventListener("mouseleave",()=>{hoverIndex=null;$("dateChip").textContent=fmtDate(idx);drawAll()});c.addEventListener("click",e=>{const r=c.getBoundingClientRect(),p=c._plot;if(!p)return;const local=e.clientX-r.left;stop();setIdx(Math.max(0,Math.min(idx,Math.round((local-p.pad.l)/p.pw*(N-1)))))} )});
+function drawAll(){const keep=hoverIndex;const ns=data.spy.map(x=>x/data.spy[0]*100),nq=data.qqq.map(x=>x/data.qqq[0]*100);draw("priceChart",[{values:ns,color:"#69a7ff"},{values:nq,color:"#54d4d0"}],{format:x=>x.toFixed(0)});draw("vixChart",[{values:data.vix,color:"#f2c36b"}],{compact:true,format:x=>x.toFixed(0)});draw("breadthChart",[{values:data.breadth,color:"#b18cff"}],{compact:true,zero:true,format:x=>(x/1000).toFixed(0)+"k"});hoverIndex=keep}
+window.addEventListener("resize",render);setIdx(N-1);
+})();
+</script>
+</body>
+</html>
