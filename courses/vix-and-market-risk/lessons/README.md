@@ -41,3 +41,4 @@ The original learning sequence and examples should be reconciled against the ear
 - Link material claims to primary or authoritative sources.
 - Keep educational content separate from personalized investment recommendations or trade instructions.
 - Update the status table when a lesson is drafted, technically reviewed, piloted, or approved.
+- Begin each lesson file with the YAML front-matter block (`course_id`, `lesson_id`, `lesson_number`, `lesson_version`). Increase `lesson_version` whenever the lesson's content changes, so saved learner records keep the version they were created against. See `docs/architecture.md` §6.

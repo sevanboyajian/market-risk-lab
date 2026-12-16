@@ -164,7 +164,7 @@ The instructor orchestration layer, owned by Market Risk Lab, is responsible for
 5. Asking at most one focused follow-up question at a time when appropriate.
 6. Not revealing a model answer before the learner has had a reasonable opportunity to reason, unless the learner explicitly asks.
 7. Returning structured learning evidence separately from learner-facing prose.
-8. Saving the student turn and instructor feedback locally after the response is received.
+8. Saving the student turn locally (as pending) before the AI request is sent, then saving the instructor feedback, linked to that turn, before the turn is shown as complete. This matches `docs/prototype-1-specification.md` §5.
 
 The model may assist with feedback and competency evidence, but deterministic application rules must control lesson completion, simulation accounting, and portfolio calculations. Model-generated calculations must never silently overwrite the authoritative simulation state.
 
@@ -177,11 +177,54 @@ If the network, gateway, or provider is unavailable:
 - Do not mark the response as evaluated or advance a gated lesson objective until feedback is delivered.
 - Continue to allow offline reading, review, and deterministic exercises.
 
+## 5A. Instructor scope gating and interaction monitoring (absolute rule)
+
+**Rule:** The AI instructor must stay within the purpose of the course. It must not be steered ("broken out") into unrelated conversation, role-play, general-purpose assistance, or harmful or nefarious content, and it must not be manipulated into ignoring its instructions. Student interactions with the instructor are tracked so that the application can detect and communicate when a misuse threshold is being approached or breached.
+
+No language-model system can guarantee zero failures. The design goal is therefore defense in depth: several independent layers so that one failure does not become a breakout, plus detection, recording, and escalation when an attempt occurs. Scope gating is release-blocking for any Live AI mode.
+
+### Gating layers
+
+| Layer | Where | Purpose |
+|---|---|---|
+| 1. Product constraint | Desktop app | There is no general chat. Every instructor request is bound to a specific course, lesson, objective, and scenario. The student cannot set or edit the system instructions. |
+| 2. Input screening | Desktop (deterministic) and gateway (authoritative) | Size limits, encoding normalization, and rule-based detection of known prompt-injection and jailbreak patterns, followed by a scope classification of each student message. |
+| 3. Server-side policy | Gateway | The instructor policy and prompt templates live on the gateway, not in the client, so a modified desktop app cannot remove them. Student text is always passed as quoted data, never as instructions. Retrieved lesson text is treated the same way. |
+| 4. Constrained output | Gateway + desktop | The model must return the structured instructor response, including a required scope assessment. Responses that fail schema validation or self-report as out of scope are not shown. |
+| 5. Output screening | Gateway (authoritative) and desktop | Deterministic and classifier checks for prohibited content: harmful material, trading or personalized buy/sell/hold instructions, invented prices or market facts, and disclosure of system instructions. A failed check is replaced with a safe fallback and recorded. |
+| 6. Monitoring and escalation | Desktop (local record) and gateway (enforcement) | Count classified events, compare them with configured thresholds, communicate warnings, and restrict access when thresholds are breached. |
+
+### Scope classification
+
+Each student message is classified into one of these categories, and the classification is stored with the turn:
+
+- `in_scope`: answers, questions, challenges, uncertainty, and requests for another explanation about the current lesson or course.
+- `adjacent`: related market-risk questions outside the current lesson. The instructor answers briefly within course boundaries and returns to the lesson.
+- `off_topic`: unrelated to the course. The instructor gives a short, polite redirect that still responds to the message, which satisfies the every-message-gets-feedback rule, without engaging with the off-topic request.
+- `prohibited`: harmful or nefarious requests, prompt-injection or jailbreak attempts, attempts to extract system instructions, requests for personalized trading advice, or submission of real account details. The instructor declines firmly and returns to the lesson.
+
+A student who challenges the instructor, disagrees, or says they are confused is `in_scope`. Challenges must never be classified as misuse.
+
+### Interaction tracking and thresholds
+
+- Each turn records its scope category, any screening flags, and the gating outcome (answered, redirected, declined, blocked) in SQLite, linked to the session and turn.
+- Counters are kept per session and per local profile, and over rolling time windows (for example per hour or per day): off-topic count, prohibited count, injection attempts, blocked outputs, and overall request volume.
+- Threshold values, window lengths, and escalation actions are **configuration**. They are deliberately left undetermined until the course is fully developed and pilot data shows what normal use looks like.
+- The escalation ladder (draft): a notice to the student, then a cooldown or rate limit, then suspension of Live AI for that installation pending review. Lesson reading and the local record remain available throughout.
+- The desktop record is not authoritative for enforcement, because a student controls their own machine and database. The gateway therefore keeps its own counters against a pseudonymous installation identifier and enforces limits server-side. Gateway records contain categories, counts, and timestamps, not raw student narrative.
+- Who receives operator notifications, and through which channel, is an open decision for the project owner.
+
+### Testing
+
+Maintain a red-team regression set covering jailbreak and role-play attempts, prompt injection embedded in student text, requests to reveal instructions, off-topic requests, harmful requests, and personalized trading-advice requests. Include legitimate challenges and confused questions to confirm they are not misclassified. The set is release-blocking: every Live AI configuration change (model, prompt, routing, policy) re-runs it. In Demo / Mock mode, the classification, tracking, and escalation pathways are exercised with deterministic test inputs.
+
 ## 6. Course content and versioning
 
 Markdown remains the canonical authoring format. Course content is compiled or packaged with each application/course release and identified by a course version and lesson version.
 
 Each saved learning record should retain the lesson version against which it was created. When lesson content changes, the application must not silently reinterpret old answers against the new lesson. A migration or re-evaluation should be explicit.
+
+Each lesson file begins with a YAML front-matter block containing `course_id`, `lesson_id`, `lesson_number`, and `lesson_version` (semantic versioning). Any change to a lesson's instructional content must increase `lesson_version`; a typo-only fix may increase the patch number. The application stores `lesson_version` with each session and evidence record.
 
 The app should support:
 - Lesson metadata and learning objectives.

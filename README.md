@@ -10,6 +10,15 @@ The project is designed to teach learners how to interpret imperfect and sometim
 
 Early curriculum and product design. The curriculum map is a working draft, not an approved public course. It requires reconciliation against the original learning conversations, technical review, scenario validation, and a learner pilot before public release.
 
+## Running Prototype 1
+
+Prototype 1 is a Windows desktop app (Tauri 2, Rust, React) for the Lesson 1 learning journey, currently with a clearly labeled **Demo / Mock instructor** (scripted, not AI). See:
+
+- `docs/prototype-1-development.md` — prerequisites, build/run/test commands, layout, and known limitations.
+- `docs/prototype-1-hand-test-checklist.md` — step-by-step manual acceptance test.
+
+Quick start (Windows, from `apps\desktop`): `npm ci` then `npm run tauri dev`.
+
 ## Repository guide
 
 - `docs/vision-and-scope.md` — product purpose, boundaries, and initial audience.

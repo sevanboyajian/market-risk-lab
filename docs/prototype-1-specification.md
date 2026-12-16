@@ -237,6 +237,15 @@ The tutor should not:
 - Give a hedge recommendation in this introductory measurement exercise.
 - Present generated arithmetic as authoritative when it is outside a tested deterministic function.
 
+### Scope gating (absolute rule)
+
+The instructor must not be steered off-course or into harmful content. See `docs/architecture.md` §5A. For Prototype 1:
+
+- Store a scope classification (`in_scope`, `adjacent`, `off_topic`, `prohibited`) and gating outcome with every student turn, so the schema supports tracking from the first migration.
+- In Demo / Mock mode, exercise the off-topic redirect, prohibited decline, and counter pathways with deterministic test inputs.
+- Live AI mode must not be enabled until the gateway-side gating layers and the red-team regression set are in place.
+- Misuse thresholds and escalation actions are configuration and remain undetermined for this prototype.
+
 If the learner challenges the instructor, the tutor should identify the disputed claim and its assumptions, re-check the approved lesson content, and correct itself explicitly if the source material shows it was wrong. If unresolved, acknowledge the limitation and flag the issue for review.
 
 ## 8. Error and recovery states
