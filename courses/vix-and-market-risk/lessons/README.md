@@ -21,7 +21,7 @@ The tutor should adapt the depth of explanation to demonstrated proficiency. Exp
 | Lesson | Topic | Status |
 |---|---|---|
 | 01 | What the VIX Measures | Draft authored |
-| 02 | VIX Futures: Spot, Futures, and Expiration | Planned |
+| 02 | VIX Futures: Spot, Futures, and Expiration | Draft authored |
 | 03 | VIX Term Structure: Contango, Backwardation, and Spreads | Planned |
 | 04 | Volatility Regimes and Market Behavior | Planned |
 | 05 | Options Fundamentals and the Greeks | Planned |
