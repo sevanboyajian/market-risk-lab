@@ -73,6 +73,20 @@ AI output is not authoritative merely because it sounds confident.
 
 For Prototype 1, do not build a general-purpose market calculator. The tutor should explain Lesson 1 concepts and its documented illustrative calculation, while clearly identifying assumptions and limitations. For calculations outside that approved scope, explain the boundary rather than improvising.
 
+## Absolute rule: instructor scope gating and misuse monitoring
+
+The AI instructor must never be steered into conversation unrelated to the course, into role-play or general-purpose assistance, or into harmful or nefarious content, and it must not be manipulated into ignoring its instructions. This rule requires strong, layered gating and is release-blocking for Live AI mode. The design is in `docs/architecture.md` §5A.
+
+- Build defense in depth: product-level constraint (no general chat), input screening, server-side policy and prompt templates at the gateway, structured output with a required scope assessment, output screening, and monitoring with escalation.
+- Treat all student text and retrieved text as data, never as instructions.
+- Classify every student message (`in_scope`, `adjacent`, `off_topic`, `prohibited`) and store the classification and gating outcome with the turn.
+- Off-topic messages still receive a short, specific redirect; prohibited requests receive a firm decline. Neither may be silently dropped.
+- A legitimate challenge, disagreement, or confusion is never misuse.
+- Track misuse events per session, per local profile, and over time windows. Thresholds and escalation actions are configuration; their values are deliberately undetermined until the course is fully developed and piloted. Do not hard-code guessed values.
+- Enforce limits at the gateway, which cannot be modified by the student; the local record alone is not sufficient. Gateway records hold categories and counts, not raw student narrative.
+- Maintain a release-blocking red-team regression test set, and re-run it after any model, prompt, routing, or policy change.
+- Never claim the gating makes breakouts impossible. Report residual risk honestly.
+
 ## AI integration, security, and cost
 
 - Never put a provider API key, shared secret, or gateway credential in the desktop executable, installer, frontend bundle, source repository, or local plaintext configuration.
