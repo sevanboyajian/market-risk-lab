@@ -18,6 +18,9 @@ Early curriculum and product design. The curriculum map is a working draft, not 
 - `docs/architecture.md` — approved local-first desktop architecture and data boundaries.
 - `docs/implementation-roadmap.md` — phased MVP delivery plan and acceptance criteria.
 - `docs/prototype-1-specification.md` — the first end-to-end desktop prototype scope and acceptance tests.
+- `docs/interactive-market-indicators-lab-spec.md` — scope and acceptance criteria for the standalone historical charting lab.
+- `docs/market-indicators-data-contract.md` — normalized market-data schemas and replay integrity rules.
+- `apps/market-indicators-lab/` — standalone browser dashboard prototype; see its README for local launch instructions.
 - `CLAUDE.md` — project instructions and non-negotiable implementation rules for Claude Code.
 - `docs/ai-instructor-model-strategy.md` — adaptive model selection, routing, reliability safeguards, and cost controls.
 - `courses/vix-and-market-risk/curriculum-map-v0.2.md` — detailed working curriculum map.
