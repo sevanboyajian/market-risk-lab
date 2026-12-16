@@ -15,6 +15,8 @@ Early curriculum and product design. The curriculum map is a working draft, not 
 - `docs/vision-and-scope.md` — product purpose, boundaries, and initial audience.
 - `docs/instructional-design.md` — teaching approach, tutor behavior, and assessment philosophy.
 - `docs/technical-standards.md` — accuracy, simulation, accounting, and safety requirements.
+- `docs/architecture.md` — approved local-first desktop architecture and data boundaries.
+- `docs/implementation-roadmap.md` — phased MVP delivery plan and acceptance criteria.
 - `courses/vix-and-market-risk/curriculum-map-v0.2.md` — detailed working curriculum map.
 - `CHANGELOG.md` — material project and curriculum changes.
 
