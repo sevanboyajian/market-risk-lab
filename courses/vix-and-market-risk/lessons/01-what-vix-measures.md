@@ -164,7 +164,31 @@ The next lessons add the missing context: VIX futures and term structure, volati
 | “If VIX falls, risk has disappeared.” | Implied volatility can fall while concentration, credit, liquidity, or other risks remain. |
 | “VIX 20 means every stock has 20% volatility.” | VIX is an index-level measure based on SPX options. |
 
-## 7. Guided practice — do not reveal the answer first
+## 7. Guided practice — primary narrative interaction
+
+**The learner responds in a free-text conversation window.** This is the main assessment and teaching activity for the lesson. The student may write a short explanation, a longer analysis, ask a question, or state that they are unsure. Do not require a fixed answer format.
+
+The tutor should support a natural back-and-forth:
+
+- If the learner says, “VIX went up, so the market is going to keep falling,” acknowledge the observed relationship in the scenario, then ask whether that relationship is a guarantee or an interpretation.
+- If the learner gives a correct but very brief answer, ask them to explain what the VIX is measuring and why it does not reveal direction.
+- If the learner is unsure, offer a hint: “Think about what option prices are implying, and separate the size of possible moves from their direction.”
+- If the learner asks a related question, answer it at the appropriate level, then return to the scenario without losing context.
+- After feedback, invite the learner to revise their original explanation in their own words.
+
+Do not score grammar, spelling, or writing style. Assess conceptual accuracy, use of evidence, recognition of limits, and ability to explain uncertainty.
+
+### Suggested follow-up prompts
+
+Use only one prompt at a time, selected in response to the learner's actual answer:
+
+1. “What does the rise from 19 to 23 tell you that the S&P 500's -1.2% return does not?”
+2. “Does a higher implied volatility reading tell you whether the next move will be up or down? Explain why.”
+3. “Which part of your interpretation is directly observable, and which part is an inference?”
+4. “What additional information would help you decide whether this is broad market stress or concentrated technology weakness?”
+5. “Can you restate your conclusion without using the phrase ‘fear gauge’?”
+
+## 7A. Guided practice — scenario reference and tutor rubric
 
 ### Scenario
 
@@ -182,6 +206,8 @@ It is a hypothetical market session.
 In your own words, what does the move in VIX add to your understanding of today's market? What can you reasonably infer, and what would be an overreach?
 
 Do not choose a hedge yet. This exercise is about interpreting the measurement before deciding what action, if any, is appropriate.
+
+**Response mode:** Free-text narrative in the instructor conversation window. The learner may ask a question or request a hint at any point.
 
 ### Tutor behavior
 
@@ -206,7 +232,9 @@ After the learner responds, the tutor should:
 | Uncertainty | Identifies missing evidence and avoids a premature conclusion |
 | Communication | Separates observed facts from interpretation |
 
-## 8. Knowledge check
+## 8. Supplementary knowledge check
+
+The following multiple-choice questions are optional reinforcement. They do not replace the narrative dialogue or demonstrate mastery on their own.
 
 Answer before consulting the explanations.
 
