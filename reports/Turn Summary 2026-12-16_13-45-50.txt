@@ -1,0 +1,223 @@
+MARKET RISK LAB — TURN SUMMARY / SESSION HANDOFF
+Generated: 2026-12-16 13:45:50 (New York time)
+Repository: sevanboyajian/market-risk-lab
+Working branch: claude/project-thread-vq4043 (PR #1, open, not merged)
+Purpose of this file: a complete handoff so a new Claude Code session can continue without the
+earlier conversation. Read CLAUDE.md and the docs it lists first; this file records what changed
+and what is pending.
+
+======================================================================
+1. PROJECT PURPOSE (unchanged)
+======================================================================
+Market Risk Lab is a Windows-first desktop learning app for the "VIX & Market Risk" course.
+It teaches market-risk reasoning under uncertainty through a persistent free-text conversation
+with an AI instructor. Educational only: no trading, signals, or personalized advice; all
+market data is hypothetical and labeled. Stack: Tauri 2 shell, Rust domain logic, React +
+TypeScript UI, local SQLite, Markdown course content, cloud AI through a provider-neutral
+secured gateway (provider key never in the client). Prototype 1 = the Lesson 1 journey only
+(docs/prototype-1-specification.md).
+
+======================================================================
+2. KEY DECISIONS MADE THIS SESSION
+======================================================================
+D1. ABSOLUTE RULE added (owner requirement): the AI instructor must never be steered into
+    unrelated, role-play, general-purpose, harmful, or nefarious content, or into ignoring its
+    instructions. Strong layered gating plus tracking of student-instructor interactions with
+    threshold alerts. Recorded in CLAUDE.md ("Absolute rule" section), docs/architecture.md
+    section 5A, and docs/prototype-1-specification.md section 7.
+    Design: six layers — (1) no general chat, (2) input screening, (3) server-side policy and
+    prompt templates at the gateway, (4) structured output with a required scope assessment,
+    (5) output screening, (6) monitoring and escalation. Every student message is classified
+    in_scope / adjacent / off_topic / prohibited and stored with the turn plus a gating outcome
+    (answered / redirected / declined / blocked). Challenges, disagreement, and confusion are
+    never misuse. Enforcement must be at the gateway (student controls the local DB). Gateway
+    stores categories and counts only, never student narrative. Threshold VALUES are
+    deliberately undetermined until the course is fully developed and piloted; do not hard-code
+    guesses. Release-blocking red-team test set before Live AI. Never claim breakouts are
+    impossible.
+D2. Breach notifications go to BOTH the student and the administrator (Sevan). Drafts below
+    (section 3); wording awaiting Sevan's approval.
+D3. Lessons carry YAML front matter (course_id, lesson_id, lesson_number, lesson_version
+    semver). Lessons 1 and 2 are at lesson_version 0.1.0. Content changes must bump the version.
+D4. Save timing: the student turn is saved BEFORE the AI request (prototype spec governs);
+    architecture.md section 5 item 8 was corrected to match.
+D5. Windows testing model: Claude runs builds and automated tests on Sevan's PC through Remote
+    Control; Sevan hand-tests the installed prototype with docs/prototype-1-hand-test-checklist.md.
+D6. Prototype 1 uses ONE core crate (crates/mrl-core) with modules instead of the four crates in
+    architecture.md section 9. Documented deviation; split later if justified.
+D7. SQLite uses rollback journal (journal_mode=DELETE, synchronous=FULL), not WAL, because
+    Tauri can exit without dropping the connection (left -wal/-shm files on Windows).
+D8. Nested katex forced to 0.19.x via npm "overrides" (advisory GHSA-238p-pmpm-9mq7 in
+    katex <= 0.18.1). npm audit: 0 vulnerabilities.
+D9. PENDING (owner decision): AI provider and gateway host. See section 6.
+
+======================================================================
+3. BREACH NOTIFICATION DRAFTS (awaiting Sevan's approval; not yet in code or docs)
+======================================================================
+Student, single prohibited request (immediate) — THIS ONE IS IMPLEMENTED in the demo instructor:
+  "I can't help with that. I'm here only to teach the VIX & Market Risk course, and this
+   request falls outside what I'm able to do. Let's return to the lesson: {current prompt}."
+Student, Level 1 Notice:
+  "A quick note: several recent messages have been outside the scope of this course. I'm
+   designed to help only with VIX & Market Risk topics, so I'll keep steering us back to the
+   lesson. Questions, disagreements and 'I'm not sure' are always welcome. Shall we pick up
+   where we left off?"
+Student, Level 2 Cooldown:
+  "The AI instructor is paused for {cooldown_minutes} minutes because of repeated requests
+   outside the course's scope. Your work is saved, and you can keep reading the lesson in the
+   meantime. The instructor will be available again at {resume_time}."
+Student, Level 3 Suspension:
+  "The AI instructor has been suspended on this device pending review, because of repeated
+   requests that fall outside the course's acceptable use. Your lessons and saved work remain
+   available, and nothing has been deleted. If you believe this is a mistake, contact
+   {support_contact} and quote reference {reference_id}."
+Administrator (Levels 2 and 3, plus optional daily summary; no student text ever included):
+  Subject: Market Risk Lab: Level {level} {cooldown|suspension} on installation {install_id}
+  Body: installation (pseudonymous), time (ET), counts in window (prohibited, off-topic,
+  injection attempts, blocked outputs), configured thresholds, course/lesson, action taken,
+  status, reference, how to review/reinstate.
+Open questions: (a) delivery channel — recommendation: email for Levels 2-3 + daily summary
+(needs an email-sending service at the gateway), or an admin page; (b) {support_contact} and
+whether students can appeal; (c) who can reinstate (default: Sevan only).
+
+======================================================================
+4. PROTOTYPE 1 STATUS (Demo / Mock instructor; NOT live AI)
+======================================================================
+Implemented and tested:
+- Lesson 1 rendered from the canonical Markdown (embedded at compile time), KaTeX math.
+- Guided-practice scenario (hypothetical VIX 19 -> 23) extracted verbatim from the lesson.
+- Persistent free-text conversation in SQLite (migration 0001): local profile, sessions with
+  course/lesson ids and lesson_version, ordered turns, instructor feedback linked to student
+  turn, status pending/failed/evaluated/delivered, instructor_mode demo/live, provider, scope
+  category, gating outcome, attempt count, structured feedback JSON.
+- Save-before-request; feedback saved and turn marked evaluated in one transaction; failure
+  keeps the message as failed + Retry (same turn, no duplicate); a new message is blocked while
+  one is unanswered; turns left pending by a closed app become "failed (interrupted)" on launch.
+- Demo instructor: deterministic, quotes the student's message, handles direction claims,
+  questions, uncertainty, challenges (flags for review), off-topic redirect, prohibited decline;
+  at most one follow-up question. Labeled "Demo / Mock instructor: scripted responses, not AI"
+  in header and on every instructor turn. 1.5 s simulated latency; "Simulate instructor
+  unavailable" demo control.
+- Local deterministic scope classifier and escalation function (thresholds unset => never
+  escalates). NOT authoritative; gateway layers still required.
+- Six typed Tauri commands only; capability core:default; no fs/shell/SQL to the webview.
+
+Tests:
+- Linux container: cargo test 33 passed; clippy -D warnings clean; fmt clean; npm test 8 passed;
+  typecheck, lint, vite build clean. Real app under Xvfb: two turns with feedback, process
+  killed mid-request, relaunch restored the same session ID with turns in order and the
+  interrupted message retryable; Retry added feedback without duplication.
+- Windows (Sevan's PC via Remote Control, C:\dev\market-risk-lab at 7dfa3f6): fmt, clippy PASS;
+  cargo test 33/33; npm ci, npm audit 0 vulnerabilities; typecheck, lint PASS; npm test 8/8;
+  npm run tauri build PASS. First run (8749850) found 1 failing CRLF test and leftover -wal/-shm
+  files; both fixed in 7dfa3f6 and re-verified.
+- Installer: "Market Risk Lab_0.1.0_x64-setup.exe" copied to Sevan's Desktop
+  (C:\Users\sevan\OneDrive\Desktop). Unsigned: SmartScreen "More info -> Run anyway".
+  Build output: target\release\bundle\nsis\ at the repo root.
+- %APPDATA% note: the Claude app sandbox redirected %APPDATA% during the smoke test to
+  C:\Users\sevan\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\org.marketrisklab.desktop\
+  A normal Start-menu launch should use %APPDATA%\org.marketrisklab.desktop\ (hand test E1).
+- NOT yet done: Sevan's hand test (docs/prototype-1-hand-test-checklist.md), especially the
+  Windows close/relaunch acceptance test (section C). Live AI acceptance criterion remains open.
+
+Windows toolchain on Sevan's PC (verified): VS Build Tools 2026 (MSVC 14.52), Windows SDK
+10.0.26100, WebView2, Rust 1.100.1 (msvc), Node 26.15, npm 11.21, Git 2.53. Clone at C:\dev
+(outside OneDrive).
+
+======================================================================
+5. PR #1 STATE
+======================================================================
+https://github.com/sevanboyajian/market-risk-lab/pull/1
+Title: "Prototype 1: Lesson 1 desktop journey (Demo mode) and scope-gating docs"
+Head: claude/project-thread-vq4043; base: main. Open, mergeable (clean), no CI configured, no
+review comments. Assigned to sevanboyajian. Contains the doc changes and Prototype 1. Merge is
+Sevan's decision.
+
+======================================================================
+6. PENDING DECISION: AI PROVIDER AND GATEWAY (needed for the "interactive" Live AI version)
+======================================================================
+Recommendation document (Claude Doc): https://claude.ai/artifact/LHnD7AGQNN2QKducfVPoR2
+Recommended: Anthropic Claude behind a Cloudflare Workers gateway. (Disclosure: written by a
+Claude model; confirm by running the same instructor test set on both providers.)
+Prices checked 2026-12-16, USD per 1M tokens (input / output / cached input):
+  Tier 1 routine:   Claude Haiku 5.5  $0.10/$0.50/$0.01   = GPT-6 Luna     $0.10/$0.50/$0.01
+  Tier 2 analytic:  Claude Sonnet 5.5 $2/$10/$0.10        = GPT-6.2 Sol    $2/$10/$0.10
+  Tier 3 expert:    Claude Opus 5.5   $4/$20/$0.20        vs GPT-6.3 Astra $8/$40/$0.40
+  Model IDs: claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5 (configuration, not hard-coded).
+Cloudflare Workers Paid: $5/month minimum, 10M requests + 30M CPU-ms included.
+Estimated total: ~$10-15/month testing alone; ~$40-85/month for a 20-learner pilot
+(assumes 5,000 in / 1,500 out tokens per turn, 75/20/5 tier mix, one Haiku screening call).
+Build plan (~4-6 days, three PRs): (1) gateway Worker with installation tokens, limits, six
+gating steps, routing config, counters; (2) Live provider adapter in the desktop app;
+(3) instructor + red-team test sets against the real model (small spend; ask first).
+Owner tasks: Anthropic Console account + billing + spend limit; review provider data terms;
+Cloudflare account; later `wrangler login` and `wrangler secret put ANTHROPIC_API_KEY` typed on
+his PC (never paste keys in chat, repo, or app).
+A decision card offered: Claude + Cloudflare (recommended) / OpenAI + Cloudflare / build
+provider-neutral gateway first. NO ANSWER YET. Do not start building until Sevan chooses.
+
+======================================================================
+7. NEXT STEPS
+======================================================================
+1. Sevan: run the hand-test checklist on the installed build; report results.
+2. Sevan: choose provider/host (section 6) and approve or edit the alert drafts (section 3).
+3. Claude: after the choice, build the gateway (services/ai-gateway), the Live adapter, and the
+   test sets, in small PRs. Keep Demo mode.
+4. Sevan: review and merge PR #1 when satisfied.
+5. Later: misuse thresholds, admin notification channel, code signing, CI workflow.
+
+======================================================================
+8. CODE AND DOCUMENT CHANGES (times are New York)
+======================================================================
+2026-12-16 08:59:03  0fe5526  courses/.../01-what-vix-measures.md, 02-...settlement.md (front
+                     matter), courses/.../lessons/README.md (versioning rule),
+                     docs/instructional-design.md and Lesson 1 (removed literal \n\n).
+2026-12-16 08:59:03  6abc495  CLAUDE.md (absolute rule), docs/architecture.md (5A, section 5
+                     save timing, section 6 versioning), docs/prototype-1-specification.md
+                     (section 7 gating), CHANGELOG.md.
+2026-12-16 11:47:55  8732056  Cargo.toml, Cargo.lock, .gitignore, crates/mrl-core/** (model,
+                     lesson, gating, instructor, demo, store, service, migration 0001, tests).
+2026-12-16 11:47:55  109e864  apps/desktop/** (Tauri shell src-tauri/src/lib.rs, React App.tsx,
+                     api.ts, types.ts, Markdown.tsx, styles.css, tests, configs).
+2026-12-16 11:47:56  8749850  README.md, CHANGELOG.md, docs/prototype-1-development.md,
+                     docs/prototype-1-hand-test-checklist.md.
+2026-12-16 11:59:26  7dfa3f6  crates/mrl-core/src/lesson.rs (CRLF test), store.rs (journal
+                     mode), tests/persistence.rs, apps/desktop/package.json + lock (katex
+                     override), App.test.tsx (KaTeX test).
+2026-12-16 13:45:50  this file: reports/Turn Summary 2026-12-16_13-45-50.txt
+
+======================================================================
+9. GIT COMMANDS RUN (in the cloud session)
+======================================================================
+- git fetch origin
+- git checkout claude/project-thread-vq4043   (branch already existed locally)
+- git add courses docs/instructional-design.md && git commit  -> 0fe5526
+- git add -A && git commit                                     -> 6abc495
+- git push -u origin claude/project-thread-vq4043
+- (PR #1 opened via GitHub API; assignee sevanboyajian)
+- git add .gitignore Cargo.toml Cargo.lock crates && git commit   -> 8732056
+- git add apps/desktop && git commit                              -> 109e864
+- git add README.md CHANGELOG.md docs && git commit               -> 8749850
+- git push -u origin claude/project-thread-vq4043
+- git add -A && git commit                                        -> 7dfa3f6
+- git push
+- git add "reports/Turn Summary 2026-12-16_13-45-50.txt" && git commit && git push  (this file)
+On Sevan's PC (Remote Control, no commits): git clone into C:\dev, git fetch/checkout of the
+branch, git checkout -- crates/mrl-core/src/lesson.rs, git pull origin claude/project-thread-vq4043.
+
+======================================================================
+10. FILES GENERATED OUTSIDE THE REPOSITORY (New York time)
+======================================================================
+2026-12-16 ~11:46  Project files: prototype-1/linux-smoke-conversation.png
+2026-12-16 ~11:46  Project files: prototype-1/linux-smoke-resumed-after-close.png
+2026-12-16 ~13:20  Claude Doc: "Live AI instructor: provider and gateway recommendation"
+                   https://claude.ai/artifact/LHnD7AGQNN2QKducfVPoR2
+2026-12-16 ~12:00  Windows installer on Sevan's Desktop: Market Risk Lab_0.1.0_x64-setup.exe
+
+======================================================================
+11. HOW TO RESUME IN PLAIN CLAUDE CODE
+======================================================================
+git clone https://github.com/sevanboyajian/market-risk-lab.git (or C:\dev\market-risk-lab)
+git checkout claude/project-thread-vq4043      (or main, after PR #1 is merged)
+Read CLAUDE.md, then this file, then docs/prototype-1-development.md.
+Rust: cargo test --workspace   |   UI: cd apps\desktop; npm ci; npm test; npm run tauri dev
