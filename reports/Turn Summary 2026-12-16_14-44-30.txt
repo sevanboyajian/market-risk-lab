@@ -1,0 +1,44 @@
+Turn Summary 2026-12-16 14:44:30 (New York time)
+Branch: claude/pensive-noether-w2nds4 (pushed)
+
+KEY DECISIONS
+- Owner chose Path B: Cloudflare Workers free plan + Claude Haiku 5.5 only,
+  $10 prepaid Anthropic credit with a $10 spend limit.
+- Real-AI acceptance criterion remains OPEN until the owner deploys the
+  gateway and a real gateway-backed response is demonstrated.
+
+CODE CHANGES
+- 2026-12-16 ~14:26 ET  09a807e  services/ai-gateway/* (new): Cloudflare Worker
+  gateway: token auth (SHA-256 hashes in D1), size/rate limits, deterministic
+  rules + Haiku scope classifier, server-held policy with bundled Lesson 1,
+  structured output, output screening, counters without student text. 27 tests.
+- 2026-12-16 ~14:41 ET  cdc5da0  crates/mrl-core (gateway.rs, store.rs,
+  service.rs, migration 0002), apps/desktop (credentials.rs, lib.rs, App.tsx,
+  api.ts, types.ts, styles.css, App.test.tsx), scripts/e2e/*: desktop Live AI
+  mode; token in Windows Credential Manager; per-turn mode labels.
+- 2026-12-16 14:43 ET   0dfe34e  services/ai-gateway/README.md (owner setup
+  guide), docs/prototype-1-development.md, docs/prototype-1-hand-test-checklist.md
+  (section F), README.md, CHANGELOG.md.
+
+TESTS (all passed)
+- cargo fmt, clippy -D warnings, cargo test (mrl-core 34 + persistence 8)
+- cargo check for x86_64-pc-windows-gnu (desktop crate)
+- UI: typecheck, lint, vitest 12/12; npm audit 0 (UI and gateway)
+- Gateway: tsc, vitest 27/27, wrangler deploy --dry-run, local wrangler dev
+- Linux end-to-end desktop <-> local gateway mock incl. close/relaunch: 11/11
+
+GIT COMMANDS RUN
+- git merge --ff-only origin/main
+- git commit (09a807e, cdc5da0, 0dfe34e)
+- git push -u origin claude/pensive-noether-w2nds4
+
+FILES GENERATED
+- services/ai-gateway/README.md  2026-12-16 14:43 ET
+- reports/Turn Summary 2026-12-16_14-44-30.txt  2026-12-16 14:44 ET
+
+OPEN / OWNER ACTIONS
+- Anthropic Console: $10 credit, $10 limit, review data terms, create key.
+- Cloudflare account; wrangler login; d1 create; migrate; deploy;
+  wrangler secret put ANTHROPIC_API_KEY; issue-token; connect in app.
+- Then: first real turn, instructor + red-team sets (small spend, ask first),
+  misuse thresholds, confirm Cloudflare free-plan limits, Windows hand test.
