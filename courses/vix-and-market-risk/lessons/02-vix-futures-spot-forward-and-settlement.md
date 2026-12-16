@@ -1,3 +1,10 @@
+---
+course_id: vix-and-market-risk
+lesson_id: vix-02-vix-futures-spot-forward-and-settlement
+lesson_number: 2
+lesson_version: 0.1.0
+---
+
 # Lesson 2 — VIX Futures: Spot, Forward Exposure, and Settlement
 
 **Course:** VIX & Market Risk  
